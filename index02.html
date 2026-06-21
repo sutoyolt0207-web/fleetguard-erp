@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FleetGuard ERP - Fleet Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+:root{--bg:#0a1628;--bg2:#0f1f38;--bg3:#162a4a;--accent:#f0a500;--accent2:#d49500;--text:#e8e8e8;--text2:#8a9bb5;--danger:#e74c3c;--success:#27ae60;--info:#3498db;--border:#1e3a5f}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s,visibility .5s}
+#loader.hidden{opacity:0;visibility:hidden}
+#loader i{font-size:4rem;color:var(--accent);animation:spin 1s linear infinite}
+#loader h2{color:var(--accent);margin-top:1rem;font-weight:400;letter-spacing:2px}
+#loader p{color:var(--text2);margin-top:.5rem;font-size:.9rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:900}
+#loginScreen.active{display:flex}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:400px;max-width:90vw;box-shadow:0 0 60px rgba(240,165,0,0.05)}
+.login-card h1{color:var(--accent);font-size:1.8rem;text-align:center;margin-bottom:.3rem}
+.login-card .sub{color:var(--text2);text-align:center;font-size:.85rem;margin-bottom:2rem}
+.login-card .logo{text-align:center;font-size:3rem;color:var(--accent);margin-bottom:1rem}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:.85rem;color:var(--text2);margin-bottom:.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.7rem .9rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-group select option{background:var(--bg2);color:var(--text)}
+
+.btn{padding:.7rem 1.3rem;border:none;border-radius:8px;font-size:.9rem;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;font-weight:500}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text)}
+.btn-secondary:hover{background:var(--border)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#c0392b}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#219a52}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover{background:#2980b9}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+#app{display:none;min-height:100vh}
+#app.active{display:flex}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.sidebar-header{padding:1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.sidebar-header i{font-size:1.6rem;color:var(--accent)}
+.sidebar-header h2{font-size:1.1rem;color:var(--accent);font-weight:600}
+.sidebar-header small{display:block;font-size:.7rem;color:var(--text2);font-weight:400}
+.sidebar-user{padding:.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.sidebar-user .uname{font-size:.85rem;font-weight:500}
+.sidebar-user .urole{font-size:.75rem;color:var(--text2)}
+.nav-list{flex:1;overflow-y:auto;padding:.5rem 0}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.2rem;cursor:pointer;color:var(--text2);transition:all .15s;font-size:.88rem;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
+.nav-item i{width:20px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--accent);color:#000;font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:600}
+.sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.sidebar-footer .btn{width:100%}
+
+.main-content{margin-left:240px;flex:1;padding:1.5rem 2rem;min-height:100vh}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:1.6rem;color:var(--accent);margin-bottom:.3rem}
+.page-header p{color:var(--text2);font-size:.9rem}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;transition:transform .15s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card .icon{font-size:1.8rem;color:var(--accent);margin-bottom:.5rem}
+.stat-card .label{font-size:.85rem;color:var(--text2)}
+.stat-card .value{font-size:1.4rem;font-weight:700;margin-top:.2rem}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.2rem}
+.card h3{font-size:1.1rem;color:var(--accent);margin-bottom:1rem}
+.card table{width:100%;border-collapse:collapse;font-size:.88rem}
+.card table thead{border-bottom:2px solid var(--border)}
+.card table th{text-align:left;padding:.7rem .5rem;color:var(--text2);font-weight:500;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+.card table td{padding:.6rem .5rem;border-bottom:1px solid var(--border)}
+.card table tr:hover td{background:var(--bg3)}
+.card .table-wrap{overflow-x:auto}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.75rem;font-weight:600}
+.badge-success{background:rgba(39,174,96,.2);color:var(--success)}
+.badge-warning{background:rgba(240,165,0,.2);color:var(--accent)}
+.badge-danger{background:rgba(231,76,60,.2);color:var(--danger)}
+.badge-info{background:rgba(52,152,219,.2);color:var(--info)}
+.rupiah{font-variant-numeric:tabular-nums}
+.text-muted{color:var(--text2)}
+.text-center{text-align:center}
+.text-right{text-align:right}
+.mt-1{margin-top:1rem}
+.mb-1{margin-bottom:1rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(3px)}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h2{color:var(--accent);font-size:1.3rem;margin-bottom:1.2rem}
+.modal .close{float:right;background:none;border:none;color:var(--text2);font-size:1.3rem;cursor:pointer;padding:0}
+.modal .close:hover{color:var(--text)}
+
+.notif{position:fixed;top:20px;right:20px;z-index:9998;display:flex;flex-direction:column;gap:.5rem}
+.notif-item{padding:.8rem 1.2rem;border-radius:10px;color:#fff;font-size:.88rem;display:flex;align-items:center;gap:.7rem;animation:slideIn .3s ease;min-width:280px;box-shadow:0 5px 20px rgba(0,0,0,.3)}
+.notif-item.success{background:var(--success)}
+.notif-item.error{background:var(--danger)}
+.notif-item.info{background:var(--info)}
+.notif-item.warning{background:var(--accent);color:#000}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.empty-state{text-align:center;padding:2rem;color:var(--text2)}
+.empty-state i{font-size:2.5rem;margin-bottom:.5rem}
+.action-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.search-box{display:flex;gap:.5rem;align-items:center}
+.search-box input{padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem}
+.search-box input:focus{outline:none;border-color:var(--accent)}
+
+.btn-group{display:flex;gap:.35rem;flex-wrap:wrap}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.hidden{display:none!important}
+.approval-actions{display:flex;gap:.35rem}
+
+@media(max-width:768px){
+.sidebar{width:60px}
+.sidebar .nav-item span,.sidebar h2 small,.sidebar-header h2,.sidebar-user .uname,.sidebar-user .urole,.sidebar-footer .btn span{display:none}
+.sidebar-header{padding:.8rem;justify-content:center}
+.sidebar-header i{margin:0}
+.sidebar-user{padding:.5rem;justify-content:center}
+.sidebar-user .avatar{margin:0}
+.sidebar-footer .btn{padding:.5rem;justify-content:center}
+.nav-item{padding:.6rem;justify-content:center}
+.nav-item i{margin:0}
+.main-content{margin-left:60px;padding:1rem}
+.grid-2,.grid-3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <i class="fas fa-truck-fast"></i>
+  <h2>FleetGuard ERP</h2>
+  <p>Memuat sistem...</p>
+</div>
+
+<div id="loginScreen" class="active">
+  <div class="login-card">
+    <div class="logo"><i class="fas fa-shield-halved"></i></div>
+    <h1>FleetGuard</h1>
+    <p class="sub">Fleet Management System</p>
+    <div class="form-group">
+      <label><i class="fas fa-user"></i> Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label><i class="fas fa-lock"></i> Password</label>
+      <input type="password" id="loginPass" placeholder="Masukkan password">
+    </div>
+    <button class="btn btn-primary btn-block" id="loginBtn"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+    <p style="text-align:center;margin-top:1rem;font-size:.75rem;color:var(--text2)">FleetGuard ERP v2.0</p>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-shield-halved"></i>
+      <h2>FleetGuard <small>ERP System</small></h2>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="userAvatar">A</div>
+      <div>
+        <div class="uname" id="userName">Admin</div>
+        <div class="urole" id="userRole">Administrator</div>
+      </div>
+    </div>
+    <nav class="nav-list">
+      <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-page="armada"><i class="fas fa-truck"></i><span>Armada</span></div>
+      <div class="nav-item" data-page="bbm"><i class="fas fa-gas-pump"></i><span>Input BBM</span></div>
+      <div class="nav-item" data-page="administratif"><i class="fas fa-file-invoice"></i><span>Administratif</span></div>
+      <div class="nav-item" data-page="mutasi"><i class="fas fa-arrows-spin"></i><span>Mutasi</span></div>
+      <div class="nav-item" data-page="approval" id="navApproval"><i class="fas fa-check-double"></i><span>Approval</span></div>
+      <div class="nav-item" data-page="export"><i class="fas fa-file-excel"></i><span>Export</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>Keluar</span></button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="page-header"><h1><i class="fas fa-chart-pie"></i> Dashboard</h1><p>Ringkasan data armada dan operasional</p></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card"><h3><i class="fas fa-truck"></i> Armada per Depo</h3><div id="armadaPerDepo"><p class="text-muted">Memuat...</p></div></div>
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM Terbaru</h3><div id="bbmTerbaru"><p class="text-muted">Memuat...</p></div></div>
+      </div>
+      <div class="card"><h3><i class="fas fa-chart-bar"></i> Statistik per Depo</h3><div id="statsChart"><p class="text-muted">Memuat...</p></div></div>
+    </section>
+
+    <!-- ARMADA -->
+    <section id="page-armada" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-truck"></i> Armada</h1><p>Data seluruh armada per depo</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="armadaAddBtn"><i class="fas fa-plus"></i> Tambah Armada</button>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="armadaSearch" placeholder="Cari armada..." oninput="renderArmada()">
+        </div>
+      </div>
+      <div class="card" id="armadaFilterCard" style="display:none">
+        <div class="grid-3">
+          <div class="form-group"><label>Depo</label><select id="armadaFilterDepo" onchange="renderArmada()"><option value="">Semua</option><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>No</th><th>No Lambung</th><th>Plat No</th><th>Merk</th><th>Tipe</th><th>Tahun</th><th>Sopir</th><th>Telpon</th><th>Depo</th><th>Aksi</th></tr></thead><tbody id="armadaTable"></tbody></table></div></div>
+    </section>
+
+    <!-- BBM -->
+    <section id="page-bbm" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-gas-pump"></i> Input BBM</h1><p>Pencatatan pengisian BBM armada</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="bbmAddBtn"><i class="fas fa-plus"></i> Input BBM</button>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="bbmSearch" placeholder="Cari..." oninput="renderBBM()">
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>ODO</th><th>Liter</th><th>Harga/L</th><th>Total</th><th>Tujuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bbmTable"></tbody></table></div></div>
+    </section>
+
+    <!-- ADMINISTRATIF -->
+    <section id="page-administratif" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-file-invoice"></i> Administratif</h1><p>Data KIR, Pajak, STNK</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="admAddBtn"><i class="fas fa-plus"></i> Tambah</button>
+          <select id="admFilterJenis" onchange="renderAdministratif()" style="padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem">
+            <option value="">Semua Jenis</option><option>KIR</option><option>Pajak</option><option>STNK</option>
+          </select>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="admSearch" placeholder="Cari..." oninput="renderAdministratif()">
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>No</th><th>Armada</th><th>Jenis</th><th>Nomor</th><th>Mulai</th><th>Sampai</th><th>Biaya</th><th>Depo</th><th>Aksi</th></tr></thead><tbody id="admTable"></tbody></table></div></div>
+    </section>
+
+    <!-- MUTASI -->
+    <section id="page-mutasi" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-arrows-spin"></i> Mutasi</h1><p>Perpindahan armada antar depo</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="mutasiAddBtn"><i class="fas fa-plus"></i> Ajukan Mutasi</button>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="mutasiSearch" placeholder="Cari..." oninput="renderMutasi()">
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Depo Asal</th><th>Depo Tujuan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="mutasiTable"></tbody></table></div></div>
+    </section>
+
+    <!-- APPROVAL -->
+    <section id="page-approval" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-check-double"></i> Approval</h1><p>Persetujuan BBM & Mutasi</p></div>
+      <ul style="display:flex;gap:.5rem;list-style:none;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.5rem">
+        <li><button class="btn btn-sm btn-secondary" onclick="showApprovalTab('bbm')" id="appTabBbmBtn"><i class="fas fa-gas-pump"></i> BBM</button></li>
+        <li><button class="btn btn-sm btn-secondary" onclick="showApprovalTab('mutasi')" id="appTabMutasiBtn"><i class="fas fa-arrows-spin"></i> Mutasi</button></li>
+      </ul>
+      <div id="approvalBbm">
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM Menunggu Persetujuan</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Liter</th><th>Total</th><th>Depo</th><th>Aksi</th></tr></thead><tbody id="approvalBbmTable"></tbody></table></div></div>
+      </div>
+      <div id="approvalMutasi" class="hidden">
+        <div class="card"><h3><i class="fas fa-arrows-spin"></i> Mutasi Menunggu Persetujuan</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Asal</th><th>Tujuan</th><th>Aksi</th></tr></thead><tbody id="approvalMutasiTable"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- EXPORT -->
+    <section id="page-export" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-file-excel"></i> Export Excel</h1><p>Download data dalam format Excel</p></div>
+      <div class="grid-3">
+        <div class="card"><h3><i class="fas fa-truck"></i> Armada</h3><p class="text-muted mb-1">Export data armada</p><button class="btn btn-success" onclick="exportArmada()"><i class="fas fa-download"></i> Export Excel</button></div>
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM</h3><p class="text-muted mb-1">Export data BBM (filter)</p><div class="grid-2"><div class="form-group"><label>Dari</label><input type="date" id="exportBbmFrom"></div><div class="form-group"><label>Sampai</label><input type="date" id="exportBbmTo"></div></div><button class="btn btn-success mt-1" onclick="exportBBM()"><i class="fas fa-download"></i> Export Excel</button></div>
+        <div class="card"><h3><i class="fas fa-file-invoice"></i> Administratif</h3><p class="text-muted mb-1">Export data administratif</p><button class="btn btn-success" onclick="exportAdministratif()"><i class="fas fa-download"></i> Export Excel</button></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalArmada">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalArmada')">&times;</button>
+    <h2 id="armadaModalTitle">Tambah Armada</h2>
+    <input type="hidden" id="armadaEditId">
+    <div class="grid-2">
+      <div class="form-group"><label>No Lambung</label><input id="f_armada_no_lambung" placeholder="Cth: BJM-001"></div>
+      <div class="form-group"><label>Plat No</label><input id="f_armada_plat_no" placeholder="DA 1234 XX"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Merk</label><input id="f_armada_merk" placeholder="Mitsubishi"></div>
+      <div class="form-group"><label>Tipe</label><input id="f_armada_tipe" placeholder="Colt Diesel"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Tahun</label><input type="number" id="f_armada_tahun" placeholder="2020"></div>
+      <div class="form-group"><label>Depo</label><select id="f_armada_depo"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Sopir</label><input id="f_armada_sopir" placeholder="Nama sopir"></div>
+      <div class="form-group"><label>Telpon</label><input id="f_armada_telpon" placeholder="08123456789"></div>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalArmada')">Batal</button>
+      <button class="btn btn-primary" onclick="saveArmada()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalBBM">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalBBM')">&times;</button>
+    <h2 id="bbmModalTitle">Input BBM</h2>
+    <input type="hidden" id="bbmEditId">
+    <div class="form-group"><label>Armada</label><select id="f_bbm_armada_id"><option value="">-- Pilih Armada --</option></select></div>
+    <div class="grid-2">
+      <div class="form-group"><label>ODO (km)</label><input type="number" id="f_bbm_odo" placeholder="0"></div>
+      <div class="form-group"><label>Liter</label><input type="number" step="0.01" id="f_bbm_liter" placeholder="0" oninput="hitungTotalBBM()"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Harga per Liter (Rp)</label><input type="number" id="f_bbm_harga" placeholder="0" oninput="hitungTotalBBM()"></div>
+      <div class="form-group"><label>Total Harga (Rp)</label><input type="text" id="f_bbm_total" readonly style="background:var(--bg3);color:var(--accent);font-weight:700"></div>
+    </div>
+    <div class="form-group"><label>Tujuan</label><input id="f_bbm_tujuan" placeholder="Tujuan pengisian"></div>
+    <div class="form-group"><label>Keterangan</label><textarea id="f_bbm_keterangan" placeholder="Opsional"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalBBM')">Batal</button>
+      <button class="btn btn-primary" onclick="saveBBM()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAdministratif">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalAdministratif')">&times;</button>
+    <h2 id="admModalTitle">Tambah Administratif</h2>
+    <input type="hidden" id="admEditId">
+    <div class="grid-2">
+      <div class="form-group"><label>Armada</label><select id="f_adm_armada_id"><option value="">-- Pilih Armada --</option></select></div>
+      <div class="form-group"><label>Jenis</label><select id="f_adm_jenis"><option>KIR</option><option>Pajak</option><option>STNK</option></select></div>
+    </div>
+    <div class="form-group"><label>Nomor</label><input id="f_adm_nomor" placeholder="Nomor dokumen"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Berlaku Mulai</label><input type="date" id="f_adm_mulai"></div>
+      <div class="form-group"><label>Berlaku Sampai</label><input type="date" id="f_adm_sampai"></div>
+    </div>
+    <div class="form-group"><label>Biaya (Rp)</label><input type="number" id="f_adm_biaya" placeholder="0"></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalAdministratif')">Batal</button>
+      <button class="btn btn-primary" onclick="saveAdministratif()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalMutasi">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalMutasi')">&times;</button>
+    <h2 id="mutasiModalTitle">Ajukan Mutasi</h2>
+    <input type="hidden" id="mutasiEditId">
+    <div class="form-group"><label>Armada</label><select id="f_mutasi_armada_id"><option value="">-- Pilih Armada --</option></select></div>
+    <div class="form-group"><label>Depo Tujuan</label><select id="f_mutasi_tujuan"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    <div class="form-group"><label>Alasan</label><textarea id="f_mutasi_alasan" placeholder="Alasan mutasi"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalMutasi')">Batal</button>
+      <button class="btn btn-primary" onclick="saveMutasi()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalApprove">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalApprove')">&times;</button>
+    <h2 id="approveModalTitle">Setujui</h2>
+    <input type="hidden" id="approveType">
+    <input type="hidden" id="approveId">
+    <div class="form-group"><label>Catatan / Notes</label><textarea id="f_approve_notes" placeholder="Catatan (opsional)"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-danger" onclick="closeModal('modalApprove')">Batal</button>
+      <button class="btn btn-success" onclick="confirmApprove()"><i class="fas fa-check"></i> Setujui</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalReject">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalReject')">&times;</button>
+    <h2 id="rejectModalTitle">Tolak</h2>
+    <input type="hidden" id="rejectType">
+    <input type="hidden" id="rejectId">
+    <div class="form-group"><label>Alasan Penolakan</label><textarea id="f_reject_reason" placeholder="Alasan mengapa ditolak"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalReject')">Batal</button>
+      <button class="btn btn-danger" onclick="confirmReject()"><i class="fas fa-times"></i> Tolak</button>
+    </div>
+  </div>
+</div>
+
+<div id="notifContainer" class="notif"></div>
+
+<script>
+let user = null;
+let armadaList = [];
+let bbmList = [];
+let admList = [];
+let mutasiList = [];
+let currentPage = 'dashboard';
+
+const DEPO_LIST = ['Banjarmasin','Barabai','Batulicin','Tanjung'];
+const API = '/api';
+
+function $(id){return document.getElementById(id)}
+function rupiah(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
+function dateStr(d){if(!d)return'-';let dt=new Date(d);return dt.toLocaleDateString('id-ID',{year:'numeric',month:'short',day:'numeric'})}
+function datetimeStr(d){if(!d)return'-';let dt=new Date(d);return dt.toLocaleDateString('id-ID',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+function fmt(n){return Number(n).toLocaleString('id-ID')}
+
+function notif(msg,type='info'){const c=$('notifContainer'),e=document.createElement('div');e.className='notif-item '+type;e.innerHTML='<i class="fas fa-'+(type==='success'?'check-circle':type==='error'?'times-circle':type==='warning'?'exclamation-circle':'info-circle')+'"></i> '+msg;c.appendChild(e);setTimeout(()=>{e.style.opacity='0';e.style.transition='opacity .3s';setTimeout(()=>e.remove(),300)},3500)}
+
+async function api(method, path, body=null) {
+  const opts = {method,headers:{'Content-Type':'application/json'}};
+  if(body) opts.body = JSON.stringify(body);
+  try {
+    const r = await fetch(API+path, opts);
+    const data = await r.json();
+    if(!r.ok) throw new Error(data.error || data.message || 'Request failed');
+    return data;
+  } catch(e) {
+    throw e;
+  }
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function openModal(id){document.getElementById(id).classList.add('active')}
+
+function showApprovalTab(tab){
+  $('approvalBbm').classList.toggle('hidden',tab!=='bbm');
+  $('approvalMutasi').classList.toggle('hidden',tab!=='mutasi');
+  $('appTabBbmBtn').className='btn btn-sm '+(tab==='bbm'?'btn-primary':'btn-secondary');
+  $('appTabMutasiBtn').className='btn btn-sm '+(tab==='mutasi'?'btn-primary':'btn-secondary');
+}
+
+// ==================== AUTH ====================
+async function doLogin(){
+  const username = $('loginUser').value.trim();
+  const password = $('loginPass').value.trim();
+  if(!username || !password) return notif('Isi username dan password','warning');
+  try {
+    const res = await api('POST','/auth/login',{username,password});
+    user = res.user || res;
+    if(!user.depo && user.role==='admin') user.depo=null;
+    if(!user.role && user.username) user.role = user.username;
+    $('loginScreen').classList.remove('active');
+    $('app').classList.add('active');
+    initApp();
+  } catch(e) {
+    notif('Login gagal: '+e.message,'error');
+  }
+}
+
+$('loginBtn').onclick = doLogin;
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('logoutBtn').onclick = ()=>{
+  user=null;
+  $('app').classList.remove('active');
+  $('loginScreen').classList.add('active');
+  $('loginPass').value='';
+};
+
+function initApp(){
+  const initial = user.username.charAt(0).toUpperCase();
+  $('userAvatar').textContent = initial;
+  $('userName').textContent = user.nama || user.username;
+  $('userRole').textContent = user.role==='admin'?'Administrator':'User '+user.depo;
+  $('navApproval').style.display = user.role==='admin'?'flex':'none';
+  navigate('dashboard');
+  loadAllData();
+}
+
+// ==================== NAVIGATION ====================
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.onclick=()=>navigate(el.dataset.page);
+});
+
+function navigate(page){
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+  const el = $('page-'+page);
+  if(el) el.style.display='block';
+  if(page==='dashboard') loadDashboard();
+  if(page==='armada') renderArmada();
+  if(page==='bbm') renderBBM();
+  if(page==='administratif') renderAdministratif();
+  if(page==='mutasi') renderMutasi();
+  if(page==='approval'){showApprovalTab('bbm');loadApprovalBbm();loadApprovalMutasi()}
+}
+
+// ==================== LOAD ALL DATA ====================
+async function loadAllData(){
+  await Promise.all([loadArmada(),loadBBM(),loadAdministratif(),loadMutasi()]);
+}
+
+function getDepoFilter(){
+  if(user.role==='admin') return '';
+  return user.depo || '';
+}
+
+// ==================== ARMADA ====================
+async function loadArmada(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    armadaList = await api('GET','/armada'+q);
+  }catch(e){notif('Gagal load armada: '+e.message,'error')}
+}
+
+function renderArmada(){
+  const tbody=$('armadaTable'),q=$('armadaSearch').value.toLowerCase();
+  let data = armadaList.filter(a=>{
+    if(user.role!=='admin' && a.depo!==user.depo) return false;
+    return !q || (a.no_lambung||'').toLowerCase().includes(q) || (a.plat_no||'').toLowerCase().includes(q) || (a.sopir||'').toLowerCase().includes(q);
+  });
+  if(!data.length) return tbody.innerHTML='<tr><td colspan="10" class="text-center text-muted">Tidak ada data armada</td></tr>';
+  tbody.innerHTML = data.map((a,i)=>`<tr>
+    <td>${i+1}</td><td>${a.no_lambung||'-'}</td><td>${a.plat_no||'-'}</td><td>${a.merk||'-'}</td><td>${a.tipe||'-'}</td>
+    <td>${a.tahun||'-'}</td><td>${a.sopir||'-'}</td><td>${a.telpon||'-'}</td><td>${a.depo||'-'}</td>
+    <td><div class="btn-group">
+      <button class="btn btn-sm btn-info" onclick="editArmada('${a.id}')"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-sm btn-danger" onclick="hapusArmada('${a.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+$('armadaAddBtn').onclick=()=>{
+  $('armadaModalTitle').textContent='Tambah Armada';
+  $('armadaEditId').value='';
+  ['f_armada_no_lambung','f_armada_plat_no','f_armada_merk','f_armada_tipe','f_armada_tahun','f_armada_sopir','f_armada_telpon'].forEach(id=>document.getElementById(id).value='');
+  if(user.role!=='admin') $('f_armada_depo').value=user.depo;
+  openModal('modalArmada');
+};
+
+async function saveArmada(){
+  const id = $('armadaEditId').value;
+  const body = {
+    no_lambung: $('f_armada_no_lambung').value.trim(),
+    plat_no: $('f_armada_plat_no').value.trim(),
+    merk: $('f_armada_merk').value.trim(),
+    tipe: $('f_armada_tipe').value.trim(),
+    tahun: parseInt($('f_armada_tahun').value)||0,
+    sopir: $('f_armada_sopir').value.trim(),
+    telpon: $('f_armada_telpon').value.trim(),
+    depo: $('f_armada_depo').value
+  };
+  if(!body.no_lambung||!body.plat_no) return notif('No Lambung dan Plat No wajib diisi','warning');
+  try{
+    if(id){await api('PUT','/armada/'+id,body);notif('Armada diperbarui','success')}
+    else{await api('POST','/armada',body);notif('Armada ditambahkan','success')}
+    closeModal('modalArmada');
+    await loadArmada();renderArmada();
+  }catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+async function editArmada(id){
+  const a = armadaList.find(x=>x.id==id);
+  if(!a) return;
+  $('armadaModalTitle').textContent='Edit Armada';
+  $('armadaEditId').value=id;
+  $('f_armada_no_lambung').value=a.no_lambung||'';
+  $('f_armada_plat_no').value=a.plat_no||'';
+  $('f_armada_merk').value=a.merk||'';
+  $('f_armada_tipe').value=a.tipe||'';
+  $('f_armada_tahun').value=a.tahun||'';
+  $('f_armada_sopir').value=a.sopir||'';
+  $('f_armada_telpon').value=a.telpon||'';
+  $('f_armada_depo').value=a.depo||'Banjarmasin';
+  openModal('modalArmada');
+}
+
+async function hapusArmada(id){
+  if(!confirm('Hapus armada ini?')) return;
+  try{await api('DELETE','/armada/'+id);notif('Armada dihapus','success');await loadArmada();renderArmada()}catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+// ==================== BBM ====================
+async function loadBBM(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    bbmList = await api('GET','/bbm'+q);
+  }catch(e){notif('Gagal load BBM: '+e.message,'error')}
+}
+
+function renderBBM(){
+  const tbody=$('bbmTable'),q=$('bbmSearch').value.toLowerCase();
+  let data = bbmList.filter(a=>{
+    if(user.role!=='admin' && a.depo!==user.depo) return false;
+    return !q || (a.armada_no_lambung||'').toLowerCase().includes(q) || (a.tujuan||'').toLowerCase().includes(q);
+  });
+  if(!data.length) return tbody.innerHTML='<tr><td colspan="10" class="text-center text-muted">Tidak ada data BBM</td></tr>';
+  tbody.innerHTML = data.map((b,i)=>`<tr>
+    <td>${i+1}</td><td>${dateStr(b.tanggal||b.created_at)}</td><td>${b.armada_no_lambung||b.armada_id||'-'}</td>
+    <td>${fmt(b.odo||0)}</td><td>${fmt(b.liter||0)}</td><td>${rupiah(b.harga_per_liter||0)}</td>
+    <td>${rupiah(b.total_harga||0)}</td><td>${b.tujuan||'-'}</td>
+    <td><span class="badge ${b.status==='approved'?'badge-success':b.status==='rejected'?'badge-danger':'badge-warning'}">${b.status||'pending'}</span></td>
+    <td><div class="btn-group">
+      ${b.status!=='approved'?`<button class="btn btn-sm btn-info" onclick="editBBM('${b.id}')"><i class="fas fa-edit"></i></button>`:''}
+      ${b.status!=='approved'?`<button class="btn btn-sm btn-danger" onclick="hapusBBM('${b.id}')"><i class="fas fa-trash"></i></button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+function hitungTotalBBM(){
+  const liter = parseFloat($('f_bbm_liter').value)||0;
+  const harga = parseFloat($('f_bbm_harga').value)||0;
+  $('f_bbm_total').value = rupiah(liter * harga);
+}
+
+function populateArmadaDropdown(selectId){
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = '<option value="">-- Pilih Armada --</option>';
+  let filtered = armadaList;
+  if(user.role!=='admin') filtered = armadaList.filter(a=>a.depo===user.depo);
+  filtered.forEach(a=>{
+    const opt = document.createElement('option');
+    opt.value = a.id;
+    opt.textContent = a.no_lambung+' - '+a.plat_no+' ('+a.depo+')';
+    sel.appendChild(opt);
+  });
+}
+
+$('bbmAddBtn').onclick=()=>{
+  $('bbmModalTitle').textContent='Input BBM';
+  $('bbmEditId').value='';
+  populateArmadaDropdown('f_bbm_armada_id');
+  ['f_bbm_odo','f_bbm_liter','f_bbm_harga','f_bbm_tujuan','f_bbm_keterangan'].forEach(id=>document.getElementById(id).value='');
+  $('f_bbm_total').value='';
+  openModal('modalBBM');
+};
+
+async function saveBBM(){
+  const id = $('bbmEditId').value;
+  const liter = parseFloat($('f_bbm_liter').value)||0;
+  const harga = parseFloat($('f_bbm_harga').value)||0;
+  const body = {
+    armada_id: $('f_bbm_armada_id').value,
+    odo: parseInt($('f_bbm_odo').value)||0,
+    liter,
+    harga_per_liter: harga,
+    total_harga: liter * harga,
+    tujuan: $('f_bbm_tujuan').value.trim(),
+    keterangan: $('f_bbm_keterangan').value.trim(),
+    created_by: user.username
+  };
+  if(!body.armada_id) return notif('Pilih armada','warning');
+  if(!body.liter||!body.harga) return notif('Isi liter dan harga','warning');
+  body.depo = user.role==='admin'?'Banjarmasin':user.depo;
+  if(user.role==='admin'){
+    const arm = armadaList.find(a=>a.id==body.armada_id);
+    if(arm) body.depo = arm.depo;
+  }
+  try{
+    if(id){await api('PUT','/bbm/'+id,body);notif('BBM diperbarui','success')}
+    else{await api('POST','/bbm',body);notif('BBM dicatat','success')}
+    closeModal('modalBBM');
+    await loadBBM();renderBBM();loadApprovalBbm();
+  }catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+async function editBBM(id){
+  const b = bbmList.find(x=>x.id==id);
+  if(!b) return;
+  $('bbmModalTitle').textContent='Edit BBM';
+  $('bbmEditId').value=id;
+  populateArmadaDropdown('f_bbm_armada_id');
+  $('f_bbm_armada_id').value=b.armada_id||'';
+  $('f_bbm_odo').value=b.odo||'';
+  $('f_bbm_liter').value=b.liter||'';
+  $('f_bbm_harga').value=b.harga_per_liter||'';
+  $('f_bbm_total').value=rupiah((b.liter||0)*(b.harga_per_liter||0));
+  $('f_bbm_tujuan').value=b.tujuan||'';
+  $('f_bbm_keterangan').value=b.keterangan||'';
+  openModal('modalBBM');
+}
+
+async function hapusBBM(id){
+  const b = bbmList.find(x=>x.id==id);
+  if(b && b.status==='approved') return notif('Data sudah di-approve, tidak bisa dihapus','warning');
+  if(!confirm('Hapus data BBM ini?')) return;
+  try{await api('DELETE','/bbm/'+id);notif('BBM dihapus','success');await loadBBM();renderBBM();loadApprovalBbm()}catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+// ==================== ADMINISTRATIF ====================
+async function loadAdministratif(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    admList = await api('GET','/administratif'+q);
+  }catch(e){notif('Gagal load administratif: '+e.message,'error')}
+}
+
+function renderAdministratif(){
+  const tbody=$('admTable'),q=$('admSearch').value.toLowerCase(),jenis=$('admFilterJenis').value;
+  let data = admList.filter(a=>{
+    if(user.role!=='admin' && a.depo!==user.depo) return false;
+    if(jenis && a.jenis!==jenis) return false;
+    return !q || (a.armada_no_lambung||'').toLowerCase().includes(q) || (a.nomor||'').toLowerCase().includes(q);
+  });
+  if(!data.length) return tbody.innerHTML='<tr><td colspan="9" class="text-center text-muted">Tidak ada data administratif</td></tr>';
+  tbody.innerHTML = data.map((a,i)=>`<tr>
+    <td>${i+1}</td><td>${a.armada_no_lambung||a.armada_id||'-'}</td><td><span class="badge badge-info">${a.jenis||'-'}</span></td>
+    <td>${a.nomor||'-'}</td><td>${dateStr(a.berlaku_mulai)}</td><td>${dateStr(a.berlaku_sampai)}</td>
+    <td>${rupiah(a.biaya||0)}</td><td>${a.depo||'-'}</td>
+    <td><div class="btn-group">
+      <button class="btn btn-sm btn-info" onclick="editAdministratif('${a.id}')"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-sm btn-danger" onclick="hapusAdministratif('${a.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+$('admAddBtn').onclick=()=>{
+  $('admModalTitle').textContent='Tambah Administratif';
+  $('admEditId').value='';
+  populateArmadaDropdown('f_adm_armada_id');
+  ['f_adm_nomor','f_adm_mulai','f_adm_sampai','f_adm_biaya'].forEach(id=>document.getElementById(id).value='');
+  $('f_adm_jenis').value='KIR';
+  openModal('modalAdministratif');
+};
+
+async function saveAdministratif(){
+  const id = $('admEditId').value;
+  const body = {
+    armada_id: $('f_adm_armada_id').value,
+    jenis: $('f_adm_jenis').value,
+    nomor: $('f_adm_nomor').value.trim(),
+    berlaku_mulai: $('f_adm_mulai').value,
+    berlaku_sampai: $('f_adm_sampai').value,
+    biaya: parseInt($('f_adm_biaya').value)||0
+  };
+  if(!body.armada_id||!body.jenis||!body.nomor) return notif('Lengkapi data','warning');
+  body.depo = user.role==='admin'?'Banjarmasin':user.depo;
+  if(user.role==='admin'){
+    const arm = armadaList.find(a=>a.id==body.armada_id);
+    if(arm) body.depo = arm.depo;
+  }
+  try{
+    if(id){await api('PUT','/administratif/'+id,body);notif('Data diperbarui','success')}
+    else{await api('POST','/administratif',body);notif('Data ditambahkan','success')}
+    closeModal('modalAdministratif');
+    await loadAdministratif();renderAdministratif();
+  }catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+async function editAdministratif(id){
+  const a = admList.find(x=>x.id==id);
+  if(!a) return;
+  $('admModalTitle').textContent='Edit Administratif';
+  $('admEditId').value=id;
+  populateArmadaDropdown('f_adm_armada_id');
+  $('f_adm_armada_id').value=a.armada_id||'';
+  $('f_adm_jenis').value=a.jenis||'KIR';
+  $('f_adm_nomor').value=a.nomor||'';
+  $('f_adm_mulai').value=a.berlaku_mulai?a.berlaku_mulai.slice(0,10):'';
+  $('f_adm_sampai').value=a.berlaku_sampai?a.berlaku_sampai.slice(0,10):'';
+  $('f_adm_biaya').value=a.biaya||'';
+  openModal('modalAdministratif');
+}
+
+async function hapusAdministratif(id){
+  if(!confirm('Hapus data administratif ini?')) return;
+  try{await api('DELETE','/administratif/'+id);notif('Data dihapus','success');await loadAdministratif();renderAdministratif()}catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+// ==================== MUTASI ====================
+async function loadMutasi(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    mutasiList = await api('GET','/mutasi'+q);
+  }catch(e){notif('Gagal load mutasi: '+e.message,'error')}
+}
+
+function renderMutasi(){
+  const tbody=$('mutasiTable'),q=$('mutasiSearch').value.toLowerCase();
+  let data = mutasiList.filter(a=>{
+    if(user.role!=='admin' && a.depo_asal!==user.depo && a.depo_tujuan!==user.depo) return false;
+    return !q || (a.armada_no_lambung||'').toLowerCase().includes(q) || (a.alasan||'').toLowerCase().includes(q);
+  });
+  if(!data.length) return tbody.innerHTML='<tr><td colspan="8" class="text-center text-muted">Tidak ada data mutasi</td></tr>';
+  tbody.innerHTML = data.map((m,i)=>`<tr>
+    <td>${i+1}</td><td>${dateStr(m.tanggal||m.created_at)}</td><td>${m.armada_no_lambung||m.armada_id||'-'}</td>
+    <td>${m.depo_asal||'-'}</td><td>${m.depo_tujuan||'-'}</td><td>${m.alasan||'-'}</td>
+    <td><span class="badge ${m.status==='approved'?'badge-success':m.status==='rejected'?'badge-danger':'badge-warning'}">${m.status||'pending'}</span></td>
+    <td><div class="btn-group">
+      ${m.status!=='approved'?`<button class="btn btn-sm btn-info" onclick="editMutasi('${m.id}')"><i class="fas fa-edit"></i></button>`:''}
+      ${m.status!=='approved'?`<button class="btn btn-sm btn-danger" onclick="hapusMutasi('${m.id}')"><i class="fas fa-trash"></i></button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+$('mutasiAddBtn').onclick=()=>{
+  $('mutasiModalTitle').textContent='Ajukan Mutasi';
+  $('mutasiEditId').value='';
+  populateArmadaDropdown('f_mutasi_armada_id');
+  $('f_mutasi_alasan').value='';
+  if(user.role!=='admin'){
+    const targets = DEPO_LIST.filter(d=>d!==user.depo);
+    $('f_mutasi_tujuan').innerHTML = targets.map(t=>`<option>${t}</option>`).join('');
+  } else {
+    $('f_mutasi_tujuan').innerHTML = DEPO_LIST.map(t=>`<option>${t}</option>`).join('');
+  }
+  openModal('modalMutasi');
+};
+
+async function saveMutasi(){
+  const id = $('mutasiEditId').value;
+  const armadaId = $('f_mutasi_armada_id').value;
+  const arm = armadaList.find(a=>a.id==armadaId);
+  const body = {
+    armada_id: armadaId,
+    depo_asal: arm ? arm.depo : (user.depo||'Banjarmasin'),
+    depo_tujuan: $('f_mutasi_tujuan').value,
+    alasan: $('f_mutasi_alasan').value.trim()
+  };
+  if(!body.armada_id) return notif('Pilih armada','warning');
+  if(body.depo_asal===body.depo_tujuan) return notif('Depo tujuan harus berbeda','warning');
+  if(!body.alasan) return notif('Isi alasan mutasi','warning');
+  try{
+    if(id){await api('PUT','/mutasi/'+id,body);notif('Mutasi diperbarui','success')}
+    else{await api('POST','/mutasi',body);notif('Mutasi diajukan','success')}
+    closeModal('modalMutasi');
+    await loadMutasi();renderMutasi();loadApprovalMutasi();
+  }catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+async function editMutasi(id){
+  const m = mutasiList.find(x=>x.id==id);
+  if(!m) return;
+  $('mutasiModalTitle').textContent='Edit Mutasi';
+  $('mutasiEditId').value=id;
+  populateArmadaDropdown('f_mutasi_armada_id');
+  $('f_mutasi_armada_id').value=m.armada_id||'';
+  $('f_mutasi_tujuan').innerHTML = DEPO_LIST.map(t=>`<option ${t===m.depo_tujuan?'selected':''}>${t}</option>`).join('');
+  $('f_mutasi_alasan').value=m.alasan||'';
+  openModal('modalMutasi');
+}
+
+async function hapusMutasi(id){
+  const m = mutasiList.find(x=>x.id==id);
+  if(m && m.status==='approved') return notif('Mutasi sudah di-approve, tidak bisa dihapus','warning');
+  if(!confirm('Hapus mutasi ini?')) return;
+  try{await api('DELETE','/mutasi/'+id);notif('Mutasi dihapus','success');await loadMutasi();renderMutasi();loadApprovalMutasi()}catch(e){notif('Gagal: '+e.message,'error')}
+}
+
+// ==================== APPROVAL ====================
+async function loadApprovalBbm(){
+  const tbody=$('approvalBbmTable');
+  try{
+    const data = await api('GET','/bbm?status=pending');
+    const filtered = user.role==='admin'?data:data.filter(b=>b.depo===user.depo);
+    if(!filtered.length) return tbody.innerHTML='<tr><td colspan="7" class="text-center text-muted">Tidak ada data menunggu persetujuan</td></tr>';
+    tbody.innerHTML = filtered.map(b=>`<tr>
+      <td>${b.no_lambung||b.armada_no_lambung||b.armada_id||'-'}</td>
+      <td>${dateStr(b.tanggal||b.created_at)}</td>
+      <td>${b.armada_no_lambung||b.armada_id||'-'}</td>
+      <td>${fmt(b.liter||0)}</td><td>${rupiah(b.total_harga||0)}</td>
+      <td>${b.depo||'-'}</td>
+      <td><div class="approval-actions">
+        <button class="btn btn-sm btn-success" onclick="openApprove('bbm','${b.id}')"><i class="fas fa-check"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="openReject('bbm','${b.id}')"><i class="fas fa-times"></i></button>
+      </div></td>
+    </tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="7" class="text-center text-muted">Gagal load: '+e.message+'</td></tr>'}
+}
+
+async function loadApprovalMutasi(){
+  const tbody=$('approvalMutasiTable');
+  try{
+    const data = await api('GET','/mutasi?status=pending');
+    const filtered = user.role==='admin'?data:data.filter(m=>m.depo_asal===user.depo||m.depo_tujuan===user.depo);
+    if(!filtered.length) return tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">Tidak ada data menunggu persetujuan</td></tr>';
+    tbody.innerHTML = filtered.map(m=>`<tr>
+      <td>${m.armada_no_lambung||m.armada_id||'-'}</td>
+      <td>${dateStr(m.tanggal||m.created_at)}</td>
+      <td>${m.armada_no_lambung||m.armada_id||'-'}</td>
+      <td>${m.depo_asal||'-'}</td>
+      <td>${m.depo_tujuan||'-'}</td>
+      <td><div class="approval-actions">
+        <button class="btn btn-sm btn-success" onclick="openApprove('mutasi','${m.id}')"><i class="fas fa-check"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="openReject('mutasi','${m.id}')"><i class="fas fa-times"></i></button>
+      </div></td>
+    </tr>`).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">Gagal load: '+e.message+'</td></tr>'}
+}
+
+function openApprove(type,id){
+  $('approveType').value=type;
+  $('approveId').value=id;
+  $('approveModalTitle').textContent='Setujui '+(type==='bbm'?'BBM':'Mutasi');
+  $('f_approve_notes').value='';
+  openModal('modalApprove');
+}
+
+function openReject(type,id){
+  $('rejectType').value=type;
+  $('rejectId').value=id;
+  $('rejectModalTitle').textContent='Tolak '+(type==='bbm'?'BBM':'Mutasi');
+  $('f_reject_reason').value='';
+  openModal('modalReject');
+}
+
+async function confirmApprove(){
+  const type=$('approveType').value;
+  const id=$('approveId').value;
+  const notes=$('f_approve_notes').value.trim();
+  try{
+    await api('POST','/'+type+'/'+id+'/approve',{approved_by:user.username,notes});
+    notif((type==='bbm'?'BBM':'Mutasi')+' disetujui','success');
+    closeModal('modalApprove');
+    if(type==='bbm'){await loadBBM();renderBBM();loadApprovalBbm()}
+    else{await loadMutasi();renderMutasi();loadApprovalMutasi();await loadArmada();if(currentPage==='armada')renderArmada()}
+  }catch(e){notif('Gagal approve: '+e.message,'error')}
+}
+
+async function confirmReject(){
+  const type=$('rejectType').value;
+  const id=$('rejectId').value;
+  const reason=$('f_reject_reason').value.trim();
+  if(!reason) return notif('Isi alasan penolakan','warning');
+  try{
+    await api('POST','/'+type+'/'+id+'/reject',{rejected_by:user.username,reason});
+    notif((type==='bbm'?'BBM':'Mutasi')+' ditolak','error');
+    closeModal('modalReject');
+    if(type==='bbm'){await loadBBM();renderBBM();loadApprovalBbm()}
+    else{await loadMutasi();renderMutasi();loadApprovalMutasi()}
+  }catch(e){notif('Gagal reject: '+e.message,'error')}
+}
+
+// ==================== DASHBOARD ====================
+async function loadDashboard(){
+  try{
+    let data;
+    if(user.role==='admin') data = await api('GET','/dashboard/master');
+    else data = await api('GET','/dashboard/depo?depo='+encodeURIComponent(user.depo));
+    renderDashboard(data);
+  }catch(e){
+    // fallback: build from local data
+    const stats = {};
+    DEPO_LIST.forEach(d=>stats[d]={armada:0,bbm:0,adm:0,mutasi:0,bbmPending:0});
+    armadaList.forEach(a=>{if(stats[a.depo])stats[a.depo].armada++});
+    bbmList.forEach(b=>{if(stats[b.depo]){stats[b.depo].bbm++;if(b.status==='pending')stats[b.depo].bbmPending++}});
+    admList.forEach(a=>{if(stats[a.depo])stats[a.depo].adm++});
+    mutasiList.forEach(m=>{if(stats[m.depo_asal])stats[m.depo_asal].mutasi++});
+    renderDashboardFromStats(stats);
+  }
+}
+
+function renderDashboard(data){
+  if(!data) return;
+  const stats = data.stats || data;
+  const grid = $('statsGrid');
+  let html = '';
+  if(user.role==='admin'){
+    DEPO_LIST.forEach(d=>{
+      const s = stats[d]||{};
+      html += `<div class="stat-card"><div class="icon"><i class="fas fa-warehouse"></i></div><div class="label">${d}</div><div class="value">🚛 ${s.armada||0} Armada</div><div class="text-muted" style="font-size:.8rem">⛽ ${s.bbm||0} BBM | 📄 ${s.adm||0} Adm | 🔄 ${s.mutasi||0} Mutasi</div></div>`;
+    });
+  } else {
+    const d = user.depo||'Banjarmasin';
+    const s = stats[d]||stats;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-warehouse"></i></div><div class="label">${d}</div><div class="value">🚛 ${s.armada||0} Armada</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-gas-pump"></i></div><div class="label">Total BBM</div><div class="value">${s.bbm||0} Transaksi</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-clock"></i></div><div class="label">Pending Approval</div><div class="value">${s.bbmPending||0}</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-file-invoice"></i></div><div class="label">Administratif</div><div class="value">${s.adm||0}</div></div>`;
+  }
+  grid.innerHTML = html;
+
+  // Armada per depo
+  const apd = $('armadaPerDepo');
+  if(user.role==='admin'){
+    const counts = {};
+    DEPO_LIST.forEach(d=>counts[d]=0);
+    armadaList.forEach(a=>{if(counts[a.depo]!==undefined)counts[a.depo]++});
+    apd.innerHTML = DEPO_LIST.map(d=>`<div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border)"><span>${d}</span><strong>${counts[d]||0} unit</strong></div>`).join('');
+  } else {
+    const d = user.depo||'Banjarmasin';
+    const count = armadaList.filter(a=>a.depo===d).length;
+    apd.innerHTML = `<div style="display:flex;justify-content:space-between;padding:.5rem 0"><span>Total Armada</span><strong>${count} unit</strong></div>`;
+  }
+
+  // BBM terbaru
+  const bt = $('bbmTerbaru');
+  const recent = [...bbmList].sort((a,b)=>new Date(b.created_at||b.tanggal||0)-new Date(a.created_at||a.tanggal||0)).slice(0,5);
+  if(!recent.length) bt.innerHTML='<p class="text-muted">Belum ada transaksi BBM</p>';
+  else bt.innerHTML = recent.map(b=>`<div style="display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid var(--border);font-size:.85rem"><span>${b.armada_no_lambung||b.armada_id||'-'} → ${b.tujuan||'-'}</span><span>${rupiah(b.total_harga||0)}</span></div>`).join('');
+
+  // Stats chart
+  const sc = $('statsChart');
+  if(user.role==='admin'){
+    const counts = {};
+    DEPO_LIST.forEach(d=>counts[d]={armada:0,bbm:0});
+    armadaList.forEach(a=>{if(counts[a.depo])counts[a.depo].armada++});
+    bbmList.forEach(b=>{if(counts[b.depo])counts[b.depo].bbm++});
+    const max = Math.max(1,...DEPO_LIST.map(d=>Math.max(counts[d].armada,counts[d].bbm)));
+    sc.innerHTML = `<div style="display:flex;gap:1rem;justify-content:space-around;align-items:flex-end;min-height:150px;padding-top:1rem">${DEPO_LIST.map(d=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1"><div style="display:flex;gap:4px;align-items:flex-end;height:130px"><div style="width:20px;background:var(--accent);height:${(counts[d].armada/max*100)||0}%;border-radius:4px 4px 0 0;transition:height .3s" title="Armada: ${counts[d].armada}"></div><div style="width:20px;background:var(--info);height:${(counts[d].bbm/max*100)||0}%;border-radius:4px 4px 0 0;transition:height .3s" title="BBM: ${counts[d].bbm}"></div></div><span style="font-size:.7rem;color:var(--text2);margin-top:.3rem">${d}</span></div>`).join('')}</div><div style="display:flex;justify-content:center;gap:1.5rem;margin-top:1rem;font-size:.8rem"><span><span style="color:var(--accent)">■</span> Armada</span><span><span style="color:var(--info)">■</span> BBM</span></div>`;
+  } else {
+    sc.innerHTML = '<p class="text-muted">Grafik tersedia untuk administrator</p>';
+  }
+}
+
+function renderDashboardFromStats(stats){
+  const grid = $('statsGrid');
+  let html = '';
+  if(user.role==='admin'){
+    DEPO_LIST.forEach(d=>{
+      const s = stats[d]||{};
+      html += `<div class="stat-card"><div class="icon"><i class="fas fa-warehouse"></i></div><div class="label">${d}</div><div class="value">🚛 ${s.armada||0} Armada</div><div class="text-muted" style="font-size:.8rem">⛽ ${s.bbm||0} BBM | 📄 ${s.adm||0} Adm | 🔄 ${s.mutasi||0} Mutasi</div></div>`;
+    });
+  } else {
+    const d = user.depo||'Banjarmasin';
+    const s = stats[d]||{};
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-warehouse"></i></div><div class="label">${d}</div><div class="value">🚛 ${s.armada||0} Armada</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-gas-pump"></i></div><div class="label">Total BBM</div><div class="value">${s.bbm||0} Transaksi</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-clock"></i></div><div class="label">Pending</div><div class="value">${s.bbmPending||0}</div></div>`;
+    html += `<div class="stat-card"><div class="icon"><i class="fas fa-file-invoice"></i></div><div class="label">Administratif</div><div class="value">${s.adm||0}</div></div>`;
+  }
+  grid.innerHTML = html;
+  $('armadaPerDepo').innerHTML = '<p class="text-muted">Data dimuat dari cache</p>';
+  $('bbmTerbaru').innerHTML = '<p class="text-muted">Data dimuat dari cache</p>';
+  $('statsChart').innerHTML = '<p class="text-muted">Data dimuat dari cache</p>';
+}
+
+// ==================== EXPORT ====================
+async function exportArmada(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    const data = await api('GET','/export/armada'+q);
+    const ws = XLSX.utils.json_to_sheet(data.length?data:armadaList);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Armada');
+    XLSX.writeFile(wb,'FleetGuard_Armada_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel Armada di-download','success');
+  }catch(e){
+    // fallback: use local data
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(armadaList);
+    XLSX.utils.book_append_sheet(wb,ws,'Armada');
+    XLSX.writeFile(wb,'FleetGuard_Armada_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel Armada di-download (data lokal)','success');
+  }
+}
+
+async function exportBBM(){
+  try{
+    const depo = getDepoFilter();
+    const from = $('exportBbmFrom').value;
+    const to = $('exportBbmTo').value;
+    let q = depo?'?depo='+encodeURIComponent(depo):'?';
+    if(from) q+='&from='+from;
+    if(to) q+='&to='+to;
+    if(q==='?') q='';
+    const data = await api('GET','/export/bbm'+q);
+    const ws = XLSX.utils.json_to_sheet(data.length?data:bbmList);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'BBM');
+    XLSX.writeFile(wb,'FleetGuard_BBM_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel BBM di-download','success');
+  }catch(e){
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(bbmList);
+    XLSX.utils.book_append_sheet(wb,ws,'BBM');
+    XLSX.writeFile(wb,'FleetGuard_BBM_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel BBM di-download (data lokal)','success');
+  }
+}
+
+async function exportAdministratif(){
+  try{
+    const depo = getDepoFilter();
+    const q = depo?'?depo='+encodeURIComponent(depo):'';
+    const data = await api('GET','/administratif'+q);
+    const ws = XLSX.utils.json_to_sheet(data.length?data:admList);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'Administratif');
+    XLSX.writeFile(wb,'FleetGuard_Administratif_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel Administratif di-download','success');
+  }catch(e){
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(admList);
+    XLSX.utils.book_append_sheet(wb,ws,'Administratif');
+    XLSX.writeFile(wb,'FleetGuard_Administratif_'+new Date().toISOString().slice(0,10)+'.xlsx');
+    notif('Excel Administratif di-download (data lokal)','success');
+  }
+}
+
+// ==================== INIT ====================
+window.onload = function(){
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+    // Auto-fill for demo convenience
+    $('loginUser').value='admin';
+    $('loginPass').value='admin123';
+  },1500);
+};
+</script>
+</body>
+</html>

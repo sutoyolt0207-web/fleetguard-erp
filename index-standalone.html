@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FleetGuard ERP - Fleet Management System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+:root{--bg:#0a1628;--bg2:#0f1f38;--bg3:#162a4a;--accent:#f0a500;--accent2:#d49500;--text:#e8e8e8;--text2:#8a9bb5;--danger:#e74c3c;--success:#27ae60;--info:#3498db;--warning:#f39c12;--border:#1e3a5f;--radius:12px}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s,visibility .6s}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loader .loader-icon{font-size:5rem;color:var(--accent);position:relative}
+#loader .loader-icon i{animation:loaderPulse 1.5s ease-in-out infinite}
+#loader .loader-ring{width:80px;height:80px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;position:absolute;top:50%;left:50%;margin:-40px 0 0 -40px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes loaderPulse{0%,100%{opacity:1}50%{opacity:0.4}}
+#loader h2{color:var(--accent);margin-top:1.5rem;font-size:1.3rem;font-weight:600;letter-spacing:2px}
+#loader .loader-bar{width:200px;height:3px;background:var(--border);border-radius:3px;margin-top:1rem;overflow:hidden}
+#loader .loader-bar-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;animation:loaderBar 2s ease-in-out infinite}
+@keyframes loaderBar{0%{width:0%;margin-left:0}50%{width:100%;margin-left:0}100%{width:0%;margin-left:100%}}
+#loader p{color:var(--text2);margin-top:.8rem;font-size:.85rem;letter-spacing:1px}
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:900}
+#loginScreen.active{display:flex}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:400px;max-width:90vw;box-shadow:0 0 60px rgba(240,165,0,0.05)}
+.login-card h1{color:var(--accent);font-size:1.8rem;text-align:center;margin-bottom:.3rem}
+.login-card .sub{color:var(--text2);text-align:center;font-size:.85rem;margin-bottom:2rem}
+.login-card .logo{text-align:center;font-size:3rem;color:var(--accent);margin-bottom:1rem}
+.login-card .login-error{background:rgba(231,76,60,.15);color:var(--danger);padding:.5rem .8rem;border-radius:8px;font-size:.8rem;margin-bottom:1rem;display:none;text-align:center}
+.form-group{margin-bottom:1.2rem}
+.form-group label{display:block;font-size:.85rem;color:var(--text2);margin-bottom:.4rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:.7rem .9rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;transition:border .2s,box-shadow .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,165,0,0.1)}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-group select option{background:var(--bg2);color:var(--text)}
+.btn{padding:.7rem 1.3rem;border:none;border-radius:8px;font-size:.9rem;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;font-weight:500;font-family:inherit}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 15px rgba(240,165,0,0.3)}
+.btn-secondary{background:var(--bg3);color:var(--text)}
+.btn-secondary:hover{background:var(--border);transform:translateY(-1px)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#c0392b;transform:translateY(-1px)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#219a52;transform:translateY(-1px)}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover{background:#2980b9;transform:translateY(-1px)}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem}
+.btn-block{width:100%;justify-content:center}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{background:var(--bg3);color:var(--text);border-color:var(--accent)}
+#app{display:none;min-height:100vh}
+#app.active{display:flex}
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.sidebar-header{padding:1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.sidebar-header i{font-size:1.6rem;color:var(--accent)}
+.sidebar-header h2{font-size:1.1rem;color:var(--accent);font-weight:600}
+.sidebar-header small{display:block;font-size:.7rem;color:var(--text2);font-weight:400}
+.sidebar-user{padding:.8rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.7rem}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.sidebar-user .uname{font-size:.85rem;font-weight:500}
+.sidebar-user .urole{font-size:.75rem;color:var(--text2)}
+.nav-list{flex:1;overflow-y:auto;padding:.5rem 0}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.7rem 1.2rem;cursor:pointer;color:var(--text2);transition:all .15s;font-size:.88rem;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--accent);border-left-color:var(--accent)}
+.nav-item i{width:20px;text-align:center}
+.nav-item .badge{margin-left:auto;background:var(--accent);color:#000;font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:600}
+.sidebar-footer{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.sidebar-footer .btn{width:100%}
+.main-content{margin-left:240px;flex:1;padding:1.5rem 2rem;min-height:100vh}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:1.6rem;color:var(--accent);margin-bottom:.3rem}
+.page-header p{color:var(--text2);font-size:.9rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,0.2)}
+.stat-card .stat-icon{font-size:1.8rem;color:var(--accent);margin-bottom:.5rem}
+.stat-card .label{font-size:.85rem;color:var(--text2)}
+.stat-card .value{font-size:1.4rem;font-weight:700;margin-top:.2rem}
+.stat-card .stat-footer{font-size:.75rem;color:var(--text2);margin-top:.5rem;border-top:1px solid var(--border);padding-top:.5rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.2rem}
+.card h3{font-size:1.1rem;color:var(--accent);margin-bottom:1rem}
+.card table{width:100%;border-collapse:collapse;font-size:.88rem}
+.card table thead{border-bottom:2px solid var(--border)}
+.card table th{text-align:left;padding:.7rem .5rem;color:var(--text2);font-weight:500;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+.card table td{padding:.6rem .5rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.card table tr:hover td{background:var(--bg3)}
+.card .table-wrap{overflow-x:auto}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.75rem;font-weight:600}
+.badge-success{background:rgba(39,174,96,.2);color:var(--success)}
+.badge-warning{background:rgba(240,165,0,.2);color:var(--accent)}
+.badge-danger{background:rgba(231,76,60,.2);color:var(--danger)}
+.badge-info{background:rgba(52,152,219,.2);color:var(--info)}
+.rupiah{font-variant-numeric:tabular-nums}
+.text-muted{color:var(--text2)}
+.text-center{text-align:center}
+.text-right{text-align:right}
+.mt-1{margin-top:1rem}
+.mb-1{margin-bottom:1rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(3px)}
+.modal-overlay.active{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)translateY(10px)}to{opacity:1;transform:scale(1)translateY(0)}}
+.modal h2{color:var(--accent);font-size:1.3rem;margin-bottom:1.2rem}
+.modal .close{float:right;background:none;border:none;color:var(--text2);font-size:1.3rem;cursor:pointer;padding:0;line-height:1}
+.modal .close:hover{color:var(--text)}
+.modal-lg{width:760px}
+.notif{position:fixed;top:20px;right:20px;z-index:9998;display:flex;flex-direction:column;gap:.5rem}
+.notif-item{padding:.8rem 1.2rem;border-radius:10px;color:#fff;font-size:.88rem;display:flex;align-items:center;gap:.7rem;animation:slideIn .3s ease;min-width:280px;max-width:400px;box-shadow:0 5px 20px rgba(0,0,0,.3)}
+.notif-item.success{background:var(--success)}
+.notif-item.error{background:var(--danger)}
+.notif-item.info{background:var(--info)}
+.notif-item.warning{background:var(--accent);color:#000}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.empty-state{text-align:center;padding:2rem;color:var(--text2)}
+.empty-state i{font-size:2.5rem;margin-bottom:.5rem}
+.action-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.search-box{display:flex;gap:.5rem;align-items:center}
+.search-box input{padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem;font-family:inherit}
+.search-box input:focus{outline:none;border-color:var(--accent)}
+.btn-group{display:flex;gap:.35rem;flex-wrap:wrap}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.hidden{display:none!important}
+.approval-actions{display:flex;gap:.35rem}
+.konsumsi-baik{color:var(--success);font-weight:600}
+.konsumsi-sedang{color:var(--accent);font-weight:600}
+.konsumsi-buruk{color:var(--danger);font-weight:600}
+.konsumsi-info{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.8rem;margin-bottom:1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.konsumsi-info i{font-size:1.2rem;color:var(--accent)}
+.konsumsi-info .konsumsi-value{font-size:1.1rem;font-weight:700;color:var(--accent)}
+.tab-bar{display:flex;gap:.5rem;list-style:none;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.5rem;flex-wrap:wrap}
+.tab-bar .tab-btn{padding:.5rem 1rem;border-radius:8px 8px 0 0;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:.85rem;transition:all .2s;border-bottom:2px solid transparent;font-family:inherit}
+.tab-bar .tab-btn:hover{color:var(--text)}
+.tab-bar .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--bg3)}
+#loadingOverlay{position:fixed;inset:0;background:rgba(10,22,40,.8);display:none;align-items:center;justify-content:center;z-index:9000;backdrop-filter:blur(2px)}
+#loadingOverlay.active{display:flex}
+#loadingOverlay .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+.export-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap}
+.sync-bar{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.6rem 1rem;margin-bottom:1rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;font-size:.85rem}
+.sync-bar .sync-status{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+@media(max-width:768px){
+.sidebar{width:60px}
+.sidebar .nav-item span,.sidebar h2 small,.sidebar-header h2,.sidebar-user .uname,.sidebar-user .urole,.sidebar-footer .btn span{display:none}
+.sidebar-header{padding:.8rem;justify-content:center}
+.sidebar-header i{margin:0}
+.sidebar-user{padding:.5rem;justify-content:center}
+.sidebar-user .avatar{margin:0}
+.sidebar-footer .btn{padding:.5rem;justify-content:center}
+.nav-item{padding:.6rem;justify-content:center}
+.nav-item i{margin:0}
+.main-content{margin-left:60px;padding:1rem}
+.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body><div id="loader">
+  <div class="loader-icon"><i class="fas fa-shield-halved"></i><div class="loader-ring"></div></div>
+  <h2>FleetGuard ERP</h2>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+  <p id="loaderStatus">Memuat sistem...</p>
+</div>
+<div id="loadingOverlay"><div class="spinner"></div></div>
+<div id="notifContainer" class="notif"></div>
+<div id="loginScreen" class="active">
+  <div class="login-card">
+    <div class="logo"><i class="fas fa-shield-halved"></i></div>
+    <h1>FleetGuard</h1>
+    <p class="sub">Fleet Management System v3.0 � Multi Depo</p>
+    <div class="login-error" id="loginError"></div>
+    <div class="form-group">
+      <label><i class="fas fa-user"></i> Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="off" autofocus>
+    </div>
+    <div class="form-group">
+      <label><i class="fas fa-lock"></i> Password</label>
+      <input type="password" id="loginPass" placeholder="Masukkan password">
+    </div>
+    <button class="btn btn-primary btn-block" id="loginBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket"></i> Masuk</button>
+    <p style="text-align:center;margin-top:1rem;font-size:.75rem;color:var(--text2)">FleetGuard ERP v3.0 � IndexedDB + Siap Server</p>
+  </div>
+</div>
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-shield-halved"></i>
+      <h2>FleetGuard <small>ERP System</small></h2>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="userAvatar">A</div>
+      <div>
+        <div class="uname" id="userName">Admin</div>
+        <div class="urole" id="userRole">Administrator</div>
+      </div>
+    </div>
+    <nav class="nav-list">
+      <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-page="armada" id="navArmada"><i class="fas fa-truck"></i><span>Armada</span></div>
+      <div class="nav-item" data-page="bbm" id="navBbm"><i class="fas fa-gas-pump"></i><span>Input BBM</span></div>
+      <div class="nav-item" data-page="administratif" id="navAdm"><i class="fas fa-file-invoice"></i><span>Administratif</span></div>
+      <div class="nav-item" data-page="mutasi" id="navMutasi"><i class="fas fa-arrows-spin"></i><span>Mutasi</span></div>
+      <div class="nav-item" data-page="approval" id="navApproval"><i class="fas fa-check-double"></i><span>Approval</span></div>
+      <div class="nav-item" data-page="export"><i class="fas fa-file-export"></i><span>Export</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>Keluar</span></button>
+    </div>
+  </aside>
+  <main class="main-content">
+    <section id="page-dashboard" class="page">
+      <div class="page-header"><h1><i class="fas fa-chart-pie"></i> Dashboard</h1><p>Ringkasan data armada dan operasional <span id="dashboardDepoLabel"></span></p></div>
+      <div class="sync-bar" id="syncBar">
+        <i class="fas fa-database" style="color:var(--accent)"></i>
+        <div class="sync-status">
+          <span>Mode: <strong id="storageModeLabel">Server (API)</strong></span>
+          <span style="color:var(--text2)">|</span>
+          <span>Data tersimpan di server — bisa diakses semua komputer</span>
+          <span style="color:var(--text2)">|</span>
+          <button class="btn btn-sm btn-outline" onclick="exportDatabase()"><i class="fas fa-download"></i> Backup</button>
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('importDbInput').click()"><i class="fas fa-upload"></i> Restore</button>
+          <input type="file" id="importDbInput" accept=".json" style="display:none" onchange="importDatabase(event)">
+        </div>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid-2">
+        <div class="card"><h3><i class="fas fa-truck"></i> Armada per Depo</h3><div id="armadaPerDepo"><p class="text-muted">Memuat...</p></div></div>
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM Terbaru</h3><div id="bbmTerbaru"><p class="text-muted">Memuat...</p></div></div>
+      </div>
+      <div class="card"><h3><i class="fas fa-chart-bar"></i> Statistik per Depo</h3><div id="statsChart"><p class="text-muted">Memuat...</p></div></div>
+    </section>
+    <section id="page-armada" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-truck"></i> Armada</h1><p>Data seluruh armada per depo</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="armadaAddBtn"><i class="fas fa-plus"></i> Tambah Armada</button>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="armadaSearch" placeholder="Cari armada..." oninput="renderArmada()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="export-bar">
+          <span style="font-size:.8rem;color:var(--text2)" id="armadaInfo">Memuat...</span>
+          <div>
+            <button class="btn btn-sm btn-success" onclick="exportArmada()"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn btn-sm btn-info" onclick="exportTablePDF('armadaTableBody','Data Armada')"><i class="fas fa-file-pdf"></i> PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>No Lambung</th><th>Plat No</th><th>Merk</th><th>Tipe</th><th>Armada</th><th>Jenis Kendaraan</th><th>Status Unit</th><th>Tahun</th><th>Sopir</th><th>Depo</th><th>ODO Akhir</th><th>Aksi</th></tr></thead><tbody id="armadaTableBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="page-bbm" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-gas-pump"></i> Input BBM</h1><p>Pencatatan pengisian BBM armada dengan perhitungan konsumsi</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="bbmAddBtn"><i class="fas fa-plus"></i> Input BBM</button>
+          <select id="bbmFilterArmada" onchange="renderBBM()" style="padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem">
+            <option value="">Semua Armada</option>
+          </select>
+          <select id="bbmFilterStatus" onchange="renderBBM()" style="padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem">
+            <option value="">Semua Status</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="bbmSearch" placeholder="Cari..." oninput="renderBBM()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="konsumsi-info" id="konsumsiInfo">
+          <i class="fas fa-chart-line"></i>
+          <span>Konsumsi BBM: <strong class="konsumsi-value" id="konsumsiRataRata">0</strong> km/liter (rata-rata)</span>
+          <span style="margin-left:auto;font-size:.8rem;color:var(--text2)" id="konsumsiArmadaInfo"></span>
+        </div>
+        <div class="export-bar">
+          <span style="font-size:.8rem;color:var(--text2)" id="bbmInfo">Memuat...</span>
+          <div>
+            <button class="btn btn-sm btn-success" onclick="exportBBM()"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn btn-sm btn-info" onclick="exportBBMtoPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Jenis BBM</th><th>ODO (km)</th><th>Liter</th><th>Harga/L</th><th>Total (Rp)</th><th>Konsumsi</th><th>Tujuan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bbmTableBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="page-administratif" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-file-invoice"></i> Administratif</h1><p>Data KIR, Pajak, STNK armada</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="admAddBtn"><i class="fas fa-plus"></i> Tambah</button>
+          <select id="admFilterJenis" onchange="renderAdministratif()" style="padding:.5rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem">
+            <option value="">Semua Jenis</option><option>KIR</option><option>Pajak</option><option>STNK</option>
+          </select>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="admSearch" placeholder="Cari..." oninput="renderAdministratif()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="export-bar">
+          <span style="font-size:.8rem;color:var(--text2)" id="admInfo">Memuat...</span>
+          <div>
+            <button class="btn btn-sm btn-success" onclick="exportAdministratif()"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn btn-sm btn-info" onclick="exportTablePDF('admTableBody','Data Administratif')"><i class="fas fa-file-pdf"></i> PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>Armada</th><th>Jenis</th><th>Nomor</th><th>Mulai</th><th>Sampai</th><th>Biaya</th><th>Depo</th><th>Aksi</th></tr></thead><tbody id="admTableBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="page-mutasi" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-arrows-spin"></i> Mutasi</h1><p>Perpindahan armada antar depo</p></div>
+      <div class="action-bar">
+        <div class="toolbar">
+          <button class="btn btn-primary" id="mutasiAddBtn"><i class="fas fa-plus"></i> Ajukan Mutasi</button>
+        </div>
+        <div class="search-box">
+          <i class="fas fa-search text-muted"></i>
+          <input type="text" id="mutasiSearch" placeholder="Cari..." oninput="renderMutasi()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="export-bar">
+          <span style="font-size:.8rem;color:var(--text2)" id="mutasiInfo">Memuat...</span>
+          <div>
+            <button class="btn btn-sm btn-success" onclick="exportMutasi()"><i class="fas fa-file-excel"></i> Excel</button>
+            <button class="btn btn-sm btn-info" onclick="exportTablePDF('mutasiTableBody','Data Mutasi')"><i class="fas fa-file-pdf"></i> PDF</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Depo Asal</th><th>Depo Tujuan</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="mutasiTableBody"></tbody></table></div>
+      </div>
+    </section>
+    <section id="page-approval" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-check-double"></i> Approval</h1><p>Persetujuan BBM & Mutasi oleh Admin Master</p></div>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showApprovalTab('bbm')" id="appTabBbmBtn"><i class="fas fa-gas-pump"></i> BBM <span class="badge badge-warning" id="appBbmCount">0</span></button>
+        <button class="tab-btn" onclick="showApprovalTab('mutasi')" id="appTabMutasiBtn"><i class="fas fa-arrows-spin"></i> Mutasi <span class="badge badge-warning" id="appMutasiCount">0</span></button>
+      </div>
+      <div id="approvalBbm">
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM Menunggu Persetujuan</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Jenis BBM</th><th>ODO</th><th>Liter</th><th>Harga/L</th><th>Total</th><th>Tujuan</th><th colspan="2">Aksi</th></tr></thead><tbody id="approvalBbmTable"></tbody></table></div></div>
+      </div>
+      <div id="approvalMutasi" class="hidden">
+        <div class="card"><h3><i class="fas fa-arrows-spin"></i> Mutasi Menunggu Persetujuan</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Tanggal</th><th>Armada</th><th>Mutasi</th><th>Alasan</th><th colspan="2">Aksi</th></tr></thead><tbody id="approvalMutasiTable"></tbody></table></div></div>
+      </div>
+    </section>
+    <section id="page-export" class="page" style="display:none">
+      <div class="page-header"><h1><i class="fas fa-file-export"></i> Export & Backup Data</h1><p>Download data dalam format Excel & PDF, backup/restore database</p></div>
+      <div class="grid-3">
+        <div class="card"><h3><i class="fas fa-truck"></i> Armada</h3><p class="text-muted mb-1">Export data seluruh armada</p><div style="display:flex;gap:.5rem"><button class="btn btn-success" onclick="exportArmada()"><i class="fas fa-file-excel"></i> Excel</button><button class="btn btn-info" onclick="exportTablePDF('armadaTableBody','Data Armada')"><i class="fas fa-file-pdf"></i> PDF</button></div></div>
+        <div class="card"><h3><i class="fas fa-gas-pump"></i> BBM</h3><p class="text-muted mb-1">Export data BBM (filter tanggal)</p><div class="grid-2"><div class="form-group"><label>Dari</label><input type="date" id="exportBbmFrom"></div><div class="form-group"><label>Sampai</label><input type="date" id="exportBbmTo"></div></div><div style="display:flex;gap:.5rem;margin-top:.5rem"><button class="btn btn-success" onclick="exportBBM()"><i class="fas fa-file-excel"></i> Excel</button><button class="btn btn-info" onclick="exportBBMtoPDF()"><i class="fas fa-file-pdf"></i> PDF</button></div></div>
+        <div class="card"><h3><i class="fas fa-file-invoice"></i> Administratif</h3><p class="text-muted mb-1">Export data administratif</p><div style="display:flex;gap:.5rem"><button class="btn btn-success" onclick="exportAdministratif()"><i class="fas fa-file-excel"></i> Excel</button><button class="btn btn-info" onclick="exportTablePDF('admTableBody','Data Administratif')"><i class="fas fa-file-pdf"></i> PDF</button></div></div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-database"></i> Backup & Restore Database</h3>
+        <p class="text-muted mb-1">Backup seluruh data (armada, BBM, administratif, mutasi, users) ke file JSON. Restore untuk memulihkan data.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="exportDatabase()"><i class="fas fa-download"></i> Backup Database</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importDbInput2').click()"><i class="fas fa-upload"></i> Restore Database</button>
+          <input type="file" id="importDbInput2" accept=".json" style="display:none" onchange="importDatabase(event)">
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-history"></i> Histori Audit</h3>
+        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead><tbody id="auditTableBody"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal-overlay" id="modalArmada">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalArmada')">&times;</button>
+    <h2 id="armadaModalTitle">Tambah Armada</h2>
+    <input type="hidden" id="armadaEditId">
+    <div class="grid-2">
+      <div class="form-group"><label>No Lambung *</label><input id="f_armada_no_lambung" placeholder="Cth: BJM-001"></div>
+      <div class="form-group"><label>Plat No *</label><input id="f_armada_plat_no" placeholder="DA 1234 XX"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Merk *</label><select id="f_armada_merk"><option value="">-- Pilih Merk --</option><option>Audi</option><option>BAW</option><option>BMW</option><option>BYD</option><option>Chery</option><option>Chevrolet</option><option>Daihatsu</option><option>DFSK</option><option>Dongfeng</option><option>FAW</option><option>Ford</option><option>Foton</option><option>Hino</option><option>Honda</option><option>Hyundai</option><option>Isuzu</option><option>JAC</option><option>Kia</option><option>Maxus</option><option>Mazda</option><option>Mercedes-Benz</option><option>Mitsubishi</option><option>Nissan</option><option>Peugeot</option><option>Proton</option><option>Renault</option><option>Scania</option><option>Shacman</option><option>Sinotruk (Howo)</option><option>SsangYong</option><option>Suzuki</option><option>Tata</option><option>Toyota</option><option>UD Trucks</option><option>Volvo</option><option>VW</option><option>Wuling</option></select></div>
+      <div class="form-group"><label>Tipe</label><input id="f_armada_tipe" placeholder="Colt Diesel"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Armada</label><select id="f_armada_armada_type"><option value="SJA">SJA</option><option value="SHSD">SHSD</option></select></div>
+      <div class="form-group"><label>Jenis Kendaraan</label><select id="f_armada_jenis_kendaraan"><option value="">-- Pilih --</option><option>MINI BUS</option><option>MOBIL BOX</option><option>TRUCK BOX</option><option>ENGKEL PANJANG</option><option>ENGKEL PENDEK</option><option>HDL BOX</option><option>HDL BAK BESI</option><option>BAN DOBEL BOX</option><option>R6 BOX</option></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Status Unit</label><select id="f_armada_status_unit"><option value="UNIT BARU">UNIT BARU</option><option value="UNIT LAMA">UNIT LAMA</option></select></div>
+      <div class="form-group"><label>Tahun</label><input type="number" id="f_armada_tahun" placeholder="2020"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Depo</label><select id="f_armada_depo"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+      <div class="form-group"><label>Sopir</label><input id="f_armada_sopir" placeholder="Nama sopir"></div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Telpon</label><input id="f_armada_telpon" placeholder="08123456789"></div>
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalArmada')">Batal</button>
+      <button class="btn btn-primary" onclick="saveArmada()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalBBM">
+  <div class="modal modal-lg">
+    <button class="close" onclick="closeModal('modalBBM')">&times;</button>
+    <h2 id="bbmModalTitle">Input BBM</h2>
+    <input type="hidden" id="bbmEditId">
+    <div class="form-group"><label>Armada *</label><select id="f_bbm_armada_id" onchange="hitungKonsumsiPreview()"><option value="">-- Pilih Armada --</option></select></div>
+    <div class="form-group"><label>Jenis BBM</label><select id="f_bbm_jenis"><option value="">-- Pilih --</option><optgroup label="Bensin"><option>Pertalite</option><option>Pertamax</option></optgroup><optgroup label="Solar"><option>Dexlite</option><option>Bio Solar</option><option>Pertamina Dex</option></optgroup></select></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Tanggal</label><input type="date" id="f_bbm_tanggal"></div>
+      <div class="form-group"><label>ODO (km) *</label><input type="number" id="f_bbm_odo" placeholder="0" oninput="hitungKonsumsiPreview()"></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Liter *</label><input type="number" step="0.01" id="f_bbm_liter" placeholder="0" oninput="hitungTotalBBM();hitungKonsumsiPreview()"></div>
+      <div class="form-group"><label>Harga per Liter (Rp)</label><input type="number" id="f_bbm_harga" placeholder="0" oninput="hitungTotalBBM()"></div>
+      <div class="form-group"><label>Total Harga (Rp)</label><input type="text" id="f_bbm_total" readonly style="background:var(--bg3);color:var(--accent);font-weight:700"></div>
+    </div>
+    <div id="konsumsiPreview" style="display:none;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.8rem;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+        <span style="color:var(--text2);font-size:.85rem"><i class="fas fa-chart-line"></i> Konsumsi: <strong id="konsumsiPreviewValue" style="color:var(--accent);font-size:1rem">0</strong> km/liter</span>
+        <span style="color:var(--text2);font-size:.8rem" id="konsumsiPreviewInfo">(ODO sebelumnya: 0 km)</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Tujuan</label><input id="f_bbm_tujuan" placeholder="Tujuan pengisian"></div>
+      <div class="form-group"><label>Depo</label><select id="f_bbm_depo"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    </div>
+    <div class="form-group"><label>Keterangan</label><textarea id="f_bbm_keterangan" placeholder="Opsional"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalBBM')">Batal</button>
+      <button class="btn btn-primary" onclick="saveBBM()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalAdm">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalAdm')">&times;</button>
+    <h2 id="admModalTitle">Tambah Administratif</h2>
+    <input type="hidden" id="admEditId">
+    <div class="grid-2">
+      <div class="form-group"><label>Armada *</label><select id="f_adm_armada_id"><option value="">-- Pilih Armada --</option></select></div>
+      <div class="form-group"><label>Jenis *</label><select id="f_adm_jenis"><option>KIR</option><option>Pajak</option><option>STNK</option></select></div>
+    </div>
+    <div class="form-group"><label>Nomor Dokumen *</label><input id="f_adm_nomor" placeholder="Nomor dokumen"></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Berlaku Mulai</label><input type="date" id="f_adm_berlaku_mulai"></div>
+      <div class="form-group"><label>Berlaku Sampai</label><input type="date" id="f_adm_berlaku_sampai"></div>
+    </div>
+    <div class="form-group"><label>Biaya (Rp)</label><input type="number" id="f_adm_biaya" placeholder="0"></div>
+    <div class="form-group"><label>Depo</label><select id="f_adm_depo"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalAdm')">Batal</button>
+      <button class="btn btn-primary" onclick="saveAdm()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalMutasi">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalMutasi')">&times;</button>
+    <h2 id="mutasiModalTitle">Ajukan Mutasi</h2>
+    <input type="hidden" id="mutasiEditId">
+    <div class="form-group"><label>Armada *</label><select id="f_mutasi_armada_id"><option value="">-- Pilih Armada --</option></select></div>
+    <div class="form-group"><label>Tanggal</label><input type="date" id="f_mutasi_tanggal"></div>
+    <div class="form-group"><label>Depo Asal</label><select id="f_mutasi_depo_asal"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    <div class="form-group"><label>Depo Tujuan *</label><select id="f_mutasi_depo_tujuan"><option>Banjarmasin</option><option>Barabai</option><option>Batulicin</option><option>Tanjung</option></select></div>
+    <div class="form-group"><label>Alasan *</label><textarea id="f_mutasi_alasan" placeholder="Alasan mutasi"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalMutasi')">Batal</button>
+      <button class="btn btn-primary" onclick="saveMutasi()"><i class="fas fa-save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalApprove">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalApprove')">&times;</button>
+    <h2 id="approveModalTitle">Setujui</h2>
+    <input type="hidden" id="approveType">
+    <input type="hidden" id="approveId">
+    <div class="form-group"><label>Catatan / Notes</label><textarea id="f_approve_notes" placeholder="Catatan (opsional)"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-danger" onclick="closeModal('modalApprove')">Batal</button>
+      <button class="btn btn-success" onclick="confirmApprove()"><i class="fas fa-check"></i> Setujui</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalReject">
+  <div class="modal">
+    <button class="close" onclick="closeModal('modalReject')">&times;</button>
+    <h2 id="rejectModalTitle">Tolak</h2>
+    <input type="hidden" id="rejectType">
+    <input type="hidden" id="rejectId">
+    <div class="form-group"><label>Alasan Penolakan *</label><textarea id="f_reject_reason" placeholder="Alasan mengapa ditolak"></textarea></div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="closeModal('modalReject')">Batal</button>
+      <button class="btn btn-danger" onclick="confirmReject()"><i class="fas fa-times"></i> Tolak</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalDetailKonsumsi">
+  <div class="modal modal-lg">
+    <button class="close" onclick="closeModal('modalDetailKonsumsi')">&times;</button>
+    <h2><i class="fas fa-chart-line"></i> Detail Konsumsi BBM</h2>
+    <div id="detailKonsumsiContent"><p class="text-muted">Memuat...</p></div>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOTP">
+  <div class="modal" style="max-width:400px">
+    <button class="close" onclick="cancelOTP()">&times;</button>
+    <h2><i class="fas fa-shield-alt"></i> Verifikasi OTP</h2>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center;margin-bottom:1rem">
+      <div style="font-size:.85rem;color:var(--text2);margin-bottom:5px">Kode OTP:</div>
+      <div style="font-size:2rem;font-weight:700;letter-spacing:8px;color:var(--accent)" id="otpCode">000000</div>
+    </div>
+    <div class="form-group">
+      <label>Masukkan kode OTP di atas untuk melanjutkan</label>
+      <input type="text" id="otpInput" placeholder="000000" maxlength="6" style="text-align:center;font-size:1.5rem;letter-spacing:8px;font-weight:700" oninput="this.value=this.value.replace(/\\D/g,'')" onkeydown="if(event.key==='Enter')submitOTP()">
+    </div>
+    <div style="display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem">
+      <button class="btn btn-secondary" onclick="cancelOTP()">Batal</button>
+      <button class="btn btn-primary" onclick="submitOTP()"><i class="fas fa-check"></i> Verifikasi</button>
+    </div>
+  </div>
+</div>
+<script>
+let user = null, armadaList = [], bbmList = [], admList = [], mutasiList = [], auditList = [], currentPage = 'dashboard', konsumsiData = {};
+var _otpValue=null,_otpResolve=null;
+const DEPO_LIST = ['Banjarmasin','Barabai','Batulicin','Tanjung'];
+const API = '/api';
+const USE_SERVER = true;
+const DB_NAME = 'FleetGuardERP', DB_VER = 1;
+let dbReady = false, db = null;
+function $(id){return document.getElementById(id)}
+function rupiah(n){if(isNaN(n)||n==null)return'Rp 0';return'Rp '+Number(n).toLocaleString('id-ID')}
+function dateStr(d){if(!d)return'-';try{let dt=new Date(d);return dt.toLocaleDateString('id-ID',{year:'numeric',month:'short',day:'numeric'})}catch(e){return'-'}}
+function datetimeStr(d){if(!d)return'-';try{let dt=new Date(d);return dt.toLocaleDateString('id-ID',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return'-'}}
+function fmt(n){if(isNaN(n)||n==null)return'0';return Number(n).toLocaleString('id-ID')}
+function generateOTP(){return Math.floor(100000+Math.random()*900000).toString()}
+function requireOTP(){return new Promise(function(r){_otpValue=generateOTP();_otpResolve=r;$('otpCode').textContent=_otpValue;$('otpInput').value='';notif('Kode OTP: '+_otpValue+' — Masukkan kode untuk verifikasi','info');openModal('modalOTP');setTimeout(function(){$('otpInput').focus()},100)})}
+function submitOTP(){if($('otpInput').value.trim()!==_otpValue)return notif('Kode OTP salah','error');closeModal('modalOTP');var r=_otpResolve;_otpValue=null;_otpResolve=null;if(r)r(true)}
+function cancelOTP(){closeModal('modalOTP');_otpValue=null;var r=_otpResolve;_otpResolve=null;if(r)r(false)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowISO(){return new Date().toISOString()}
+function showLoading(){$('loadingOverlay').classList.add('active')}
+function hideLoading(){$('loadingOverlay').classList.remove('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+function openModal(id){document.getElementById(id).classList.add('active')}
+function notif(msg,type){
+  if(!type)type='info';
+  const c=$('notifContainer'),e=document.createElement('div');
+  e.className='notif-item '+type;
+  const icons={success:'check-circle',error:'times-circle',warning:'exclamation-circle',info:'info-circle'};
+  e.innerHTML='<i class="fas fa-'+icons[type]+'"></i> '+msg;
+  c.appendChild(e);
+  setTimeout(function(){e.style.opacity='0';e.style.transition='opacity .3s';setTimeout(function(){e.remove()},300)},3500);
+}
+function getDepoFilter(){return user.role==='admin'?'':(user.depo||'')}
+function showApprovalTab(tab){
+  $('approvalBbm').classList.toggle('hidden',tab!=='bbm');
+  $('approvalMutasi').classList.toggle('hidden',tab!=='mutasi');
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  $('appTab'+tab.charAt(0).toUpperCase()+tab.slice(1)+'Btn').classList.add('active');
+}
+
+function openDB(){
+  return new Promise(function(resolve,reject){
+    var req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=function(e){
+      var d=e.target.result;
+      if(!d.objectStoreNames.contains('users')){var s=d.createObjectStore('users',{keyPath:'id'});s.createIndex('username','username',{unique:true})}
+      if(!d.objectStoreNames.contains('armada')){var s2=d.createObjectStore('armada',{keyPath:'id'});s2.createIndex('depo','depo',{unique:false})}
+      if(!d.objectStoreNames.contains('bbm')){var s3=d.createObjectStore('bbm',{keyPath:'id'});s3.createIndex('armada_id','armada_id',{unique:false});s3.createIndex('depo','depo',{unique:false});s3.createIndex('status','status',{unique:false})}
+      if(!d.objectStoreNames.contains('administratif')){var s4=d.createObjectStore('administratif',{keyPath:'id'});s4.createIndex('depo','depo',{unique:false});s4.createIndex('armada_id','armada_id',{unique:false})}
+      if(!d.objectStoreNames.contains('mutasi')){var s5=d.createObjectStore('mutasi',{keyPath:'id'});s5.createIndex('depo_asal','depo_asal',{unique:false});s5.createIndex('status','status',{unique:false})}
+      if(!d.objectStoreNames.contains('audit_log')){var s6=d.createObjectStore('audit_log',{keyPath:'id'});s6.createIndex('created_at','created_at',{unique:false})}
+      if(!d.objectStoreNames.contains('sequences')){d.createObjectStore('sequences',{keyPath:'name'})}
+      if(!d.objectStoreNames.contains('_meta')){d.createObjectStore('_meta',{keyPath:'key'})}
+    };
+    req.onsuccess=function(e){db=e.target.result;dbReady=true;resolve(db)};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbGetAll(storeName){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction(storeName,'readonly');
+    var store=tx.objectStore(storeName);
+    var req=store.getAll();
+    req.onsuccess=function(){resolve(req.result||[])};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbPut(storeName,data){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction(storeName,'readwrite');
+    var store=tx.objectStore(storeName);
+    var req=store.put(data);
+    req.onsuccess=function(){resolve(req.result)};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbDelete(storeName,id){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction(storeName,'readwrite');
+    var store=tx.objectStore(storeName);
+    var req=store.delete(id);
+    req.onsuccess=function(){resolve()};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbGetSequence(name){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction('sequences','readwrite');
+    var store=tx.objectStore('sequences');
+    var req=store.get(name);
+    req.onsuccess=function(){
+      var seq=req.result;
+      if(!seq){seq={name:name,value:1};store.put(seq);resolve(1)}
+      else{seq.value+=1;store.put(seq);resolve(seq.value)}
+    };
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbGetMeta(key){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction('_meta','readonly');
+    var store=tx.objectStore('_meta');
+    var req=store.get(key);
+    req.onsuccess=function(){resolve(req.result?req.result.value:null)};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbPutMeta(key,value){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction('_meta','readwrite');
+    var store=tx.objectStore('_meta');
+    var req=store.put({key:key,value:value});
+    req.onsuccess=function(){resolve()};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+function dbClear(storeName){
+  return new Promise(function(resolve,reject){
+    if(!db) return reject(new Error('DB not open'));
+    var tx=db.transaction(storeName,'readwrite');
+    var store=tx.objectStore(storeName);
+    var req=store.clear();
+    req.onsuccess=function(){resolve()};
+    req.onerror=function(e){reject(e.target.error)};
+  });
+}
+async function seedUsers(){
+  var users=await dbGetAll('users');
+  if(users.length===0){
+    var defaultUsers=[
+      {id:1,username:'admin',password:'admin',nama:'Master Admin',role:'admin',depo:null},
+      {id:2,username:'bjm',password:'bjm',nama:'Admin BJM',role:'user',depo:'Banjarmasin'},
+      {id:3,username:'brb',password:'brb',nama:'Admin BRB',role:'user',depo:'Barabai'},
+      {id:4,username:'btl',password:'btl',nama:'Admin BTL',role:'user',depo:'Batulicin'},
+      {id:5,username:'tjg',password:'tjg',nama:'Admin TJG',role:'user',depo:'Tanjung'}
+    ];
+    for(var i=0;i<defaultUsers.length;i++) await dbPut('users',defaultUsers[i]);
+    await dbPutMeta('users_seeded','true');
+  }
+}
+async function loadAllFromDB(){
+  try{
+    if(USE_SERVER){
+      var d=user&&user.role!=='admin'?'?depo='+encodeURIComponent(user.depo):'';
+      armadaList=await api('GET','/armada'+d);
+      bbmList=await api('GET','/bbm'+d);
+      admList=await api('GET','/administratif'+d);
+      mutasiList=await api('GET','/mutasi'+d);
+      auditList=await api('GET','/audit');
+    }else{
+      armadaList=await dbGetAll('armada');
+      bbmList=await dbGetAll('bbm');
+      admList=await dbGetAll('administratif');
+      mutasiList=await dbGetAll('mutasi');
+      auditList=await dbGetAll('audit_log');
+    }
+    hitungSemuaKonsumsi();
+  }catch(e){console.error('Load error:',e)}
+}
+async function dbAudit(username,action,entity,entityId,detail){
+  if(!auditList) auditList=[];
+  var newId=await dbGetSequence('audit_log');
+  var entry={id:newId,username:username||'system',action:action,entity:entity||'',entity_id:entityId||null,detail:detail||'',created_at:nowISO()};
+  auditList.push(entry);
+  await dbPut('audit_log',entry);
+  if(auditList.length>500) auditList=auditList.slice(-500);
+}
+
+async function api(method, path, body){
+  if(USE_SERVER){
+    var opts={method:method,headers:{'Content-Type':'application/json'}};
+    if(body) opts.body=JSON.stringify(body);
+    try{
+      var r=await fetch(API+path,opts);
+      var data=await r.json();
+      if(!r.ok) throw new Error(data.error||data.message||'Request gagal');
+      if(method==='POST'||method==='PUT'||method==='DELETE')
+        try{await localApi(method,path,body).catch(function(){})}catch(e){}
+      return data;
+    }catch(e){
+      if(e.message.includes('Failed to fetch')||e.message.includes('NetworkError')){
+        var fallback=await localApi(method,path,body).catch(function(){return null});
+        if(fallback) return fallback;
+        throw new Error('Tidak bisa terhubung ke server.');
+      }
+      throw e;
+    }
+  }
+  return localApi(method,path,body);
+}
+
+async function localApi(method,path,body){
+  var pathClean=path.split('?')[0];
+  var parts=pathClean.split('/').filter(Boolean);
+  var entity=parts[0];
+  var id=parts.length>1?parts[1]:null;
+  var action=parts.length>2?parts[2]:null;
+  var qs={};
+  if(path.includes('?')){
+    var qp=path.split('?')[1].split('&');
+    for(var i=0;i<qp.length;i++){var kv=qp[i].split('=');qs[decodeURIComponent(kv[0])]=decodeURIComponent(kv[1]||'')}
+  }
+  if(entity==='auth'&&id==='login'){
+    var users=await dbGetAll('users');
+    var u=null;
+    for(var i=0;i<users.length;i++){if(users[i].username===body.username&&users[i].password===body.password){u=users[i];break}}
+    if(!u) throw new Error('Username atau password salah');
+    await dbAudit(body.username,'login','user',u.id,'Login sukses');
+    return {id:u.id,username:u.username,nama:u.nama,role:u.role,depo:u.depo};
+  }
+  if(entity==='dashboard'&&action==='master'){
+    var stats={};
+    for(var d=0;d<DEPO_LIST.length;d++){
+      var depoName=DEPO_LIST[d];
+      var arm=armadaList.filter(function(a){return a.depo===depoName});
+      var bbm=bbmList.filter(function(b){return b.depo===depoName});
+      stats[depoName]={armada:arm.length,bbm:bbm.length,bbmPending:bbm.filter(function(b){return b.status==='pending'}).length,adm:admList.filter(function(a){return a.depo===depoName}).length,mutasi:mutasiList.filter(function(m){return m.depo_asal===depoName}).length};
+    }
+    return {stats:stats};
+  }
+  if(entity==='dashboard'&&!action){
+    var depoName=qs.depo;
+    var arm=armadaList.filter(function(a){return a.depo===depoName});
+    var bbm=bbmList.filter(function(b){return b.depo===depoName});
+    var stats={};
+    stats[depoName]={armada:arm.length,bbm:bbm.length,bbmPending:bbm.filter(function(b){return b.status==='pending'}).length,adm:admList.filter(function(a){return a.depo===depoName}).length,mutasi:mutasiList.filter(function(m){return m.depo_asal===depoName||m.depo_tujuan===depoName}).length};
+    return {stats:stats};
+  }
+  if(entity==='armada'){
+    if(method==='GET'){
+      var list=armadaList.map(function(a){
+        var bbmEntries=bbmList.filter(function(b){return b.armada_id===a.id&&b.status==='approved'});
+        var odoTerakhir=bbmEntries.length?Math.max.apply(null,bbmEntries.map(function(b){return b.odo||0})):0;
+        var copy=Object.assign({},a,{odo_terakhir:odoTerakhir});
+        return copy;
+      });
+      if(qs.depo) list=list.filter(function(a){return a.depo===qs.depo});
+      list.sort(function(a,b){return a.depo.localeCompare(b.depo)||a.no_lambung.localeCompare(b.no_lambung)});
+      return list;
+    }
+    if(method==='POST'&&!action){
+      if(!body.no_lambung||!body.plat_no) throw new Error('No Lambung dan Plat No wajib');
+      var newId=await dbGetSequence('armada');
+      var arm={id:newId,no_lambung:body.no_lambung,plat_no:body.plat_no,merk:body.merk||'',tipe:body.tipe||'',armada_type:body.armada_type||'',jenis_kendaraan:body.jenis_kendaraan||'',status_unit:body.status_unit||'',tahun:body.tahun||0,sopir:body.sopir||'',telpon:body.telpon||'',depo:body.depo||'Banjarmasin',status:'aktif',created_at:nowISO(),updated_at:nowISO()};
+      await dbPut('armada',arm);
+      armadaList.push(arm);
+      await dbAudit(body._user||(user?user.username:'system'),'create','armada',newId,body.no_lambung);
+      return{id:newId,message:'Armada ditambahkan'};
+    }
+    if(method==='PUT'&&id){
+      var idx=-1;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Armada tidak ditemukan');
+      armadaList[idx]={id:armadaList[idx].id,no_lambung:body.no_lambung,plat_no:body.plat_no,merk:body.merk,tipe:body.tipe,armada_type:body.armada_type||'',jenis_kendaraan:body.jenis_kendaraan||'',status_unit:body.status_unit||'',tahun:body.tahun,sopir:body.sopir,telpon:body.telpon,depo:body.depo,status:armadaList[idx].status,created_at:armadaList[idx].created_at,updated_at:nowISO()};
+      await dbPut('armada',armadaList[idx]);
+      await dbAudit(body._user||(user?user.username:'system'),'update','armada',parseInt(id),body.no_lambung);
+      return{message:'Armada diperbarui'};
+    }
+    if(method==='DELETE'&&id){
+      var idx=-1;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Armada tidak ditemukan');
+      armadaList.splice(idx,1);
+      await dbDelete('armada',parseInt(id));
+      await dbAudit(qs._user||(user?user.username:'system'),'delete','armada',parseInt(id),'');
+      return{message:'Armada dihapus'};
+    }
+  }
+  if(entity==='bbm'){
+    if(method==='GET'){
+      var list=bbmList.map(function(b){
+        var arm=null;
+        for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===b.armada_id){arm=armadaList[i];break}}
+        return Object.assign({},b,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null,armada_depo:arm?arm.depo:null});
+      });
+      if(qs.depo) list=list.filter(function(b){return b.depo===qs.depo});
+      if(qs.status) list=list.filter(function(b){return b.status===qs.status});
+      if(qs.armada_id) list=list.filter(function(b){return b.armada_id==qs.armada_id});
+      if(qs.from) list=list.filter(function(b){return b.tanggal>=qs.from});
+      if(qs.to) list=list.filter(function(b){return b.tanggal<=qs.to});
+      list.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+      return list;
+    }
+    if(method==='POST'&&!action){
+      if(!body.armada_id) throw new Error('Pilih armada');
+      var arm=null;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id==body.armada_id){arm=armadaList[i];break}}
+      if(!arm) throw new Error('Armada tidak ditemukan');
+      var newId=await dbGetSequence('bbm');
+      var entry={id:newId,armada_id:parseInt(body.armada_id),tanggal:body.tanggal||today(),jenis_bbm:body.jenis_bbm||'',odo:parseInt(body.odo)||0,liter:parseFloat(body.liter)||0,harga_per_liter:parseFloat(body.harga_per_liter)||0,total_harga:parseFloat(body.total_harga)||(parseFloat(body.liter||0)*parseFloat(body.harga_per_liter||0)),tujuan:body.tujuan||'',keterangan:body.keterangan||'',depo:body.depo||arm.depo||'Banjarmasin',status:'pending',created_by:body.created_by||'',approved_by:'',approved_at:null,rejected_by:'',rejected_reason:'',created_at:nowISO(),updated_at:nowISO()};
+      await dbPut('bbm',entry);
+      bbmList.push(entry);
+      await dbAudit(body.created_by||(user?user.username:'system'),'create','bbm',newId,arm.no_lambung+' - '+entry.liter+'L');
+      hitungSemuaKonsumsi();
+      return{id:newId,message:'BBM dicatat'};
+    }
+    if(method==='PUT'&&id&&!action){
+      var idx=-1;
+      for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      if(bbmList[idx].status==='approved') throw new Error('Data sudah di-approve, tidak bisa diubah');
+      bbmList[idx]=Object.assign({},bbmList[idx],{armada_id:parseInt(body.armada_id),tanggal:body.tanggal,jenis_bbm:body.jenis_bbm||'',odo:body.odo,liter:body.liter,harga_per_liter:body.harga_per_liter,total_harga:body.total_harga,tujuan:body.tujuan,keterangan:body.keterangan,depo:body.depo,updated_at:nowISO()});
+      await dbPut('bbm',bbmList[idx]);
+      await dbAudit(body._user||(user?user.username:'system'),'update','bbm',parseInt(id),'');
+      hitungSemuaKonsumsi();
+      return{message:'BBM diperbarui'};
+    }
+    if(method==='DELETE'&&id&&!action){
+      var idx=-1;
+      for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      if(bbmList[idx].status==='approved') throw new Error('Data sudah di-approve, tidak bisa dihapus');
+      bbmList.splice(idx,1);
+      await dbDelete('bbm',parseInt(id));
+      await dbAudit(qs._user||(user?user.username:'system'),'delete','bbm',parseInt(id),'');
+      hitungSemuaKonsumsi();
+      return{message:'BBM dihapus'};
+    }
+    if(action==='approve'){
+      var idx=-1;
+      for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      bbmList[idx].status='approved';bbmList[idx].approved_by=body.approved_by||'';bbmList[idx].approved_at=nowISO();bbmList[idx].notes=body.notes||'';bbmList[idx].updated_at=nowISO();
+      await dbPut('bbm',bbmList[idx]);
+      await dbAudit(body.approved_by||(user?user.username:'system'),'approve','bbm',parseInt(id),body.notes||'');
+      hitungSemuaKonsumsi();
+      return{message:'BBM disetujui'};
+    }
+    if(action==='reject'){
+      var idx=-1;
+      for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      bbmList[idx].status='rejected';bbmList[idx].rejected_by=body.rejected_by||'';bbmList[idx].rejected_reason=body.reason||'';bbmList[idx].updated_at=nowISO();
+      await dbPut('bbm',bbmList[idx]);
+      await dbAudit(body.rejected_by||(user?user.username:'system'),'reject','bbm',parseInt(id),body.reason||'');
+      return{message:'BBM ditolak'};
+    }
+    if(action==='konsumsi'&&id){
+      var entries=bbmList.filter(function(b){return b.armada_id==id&&b.status==='approved'}).sort(function(a,b){return new Date(a.tanggal)-new Date(b.tanggal)});
+      var results=[];
+      for(var i=1;i<entries.length;i++){
+        var prev=entries[i-1],curr=entries[i];
+        var selisihKm=curr.odo-prev.odo;
+        var konsumsi=curr.liter>0?(selisihKm/curr.liter):0;
+        results.push({id:curr.id,tanggal:curr.tanggal,odo_sekarang:curr.odo,odo_sebelum:prev.odo,selisih_km:selisihKm,liter:curr.liter,km_per_liter:Math.round(konsumsi*100)/100});
+      }
+      return results;
+    }
+  }
+
+  if(entity==='administratif'){
+    if(method==='GET'){
+      var list=admList.map(function(a){
+        var arm=null;
+        for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===a.armada_id){arm=armadaList[i];break}}
+        return Object.assign({},a,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null});
+      });
+      if(qs.depo) list=list.filter(function(a){return a.depo===qs.depo});
+      list.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+      return list;
+    }
+    if(method==='POST'&&!action){
+      if(!body.armada_id||!body.jenis||!body.nomor) throw new Error('Lengkapi data');
+      var newId=await dbGetSequence('administratif');
+      var entry={id:newId,armada_id:parseInt(body.armada_id),jenis:body.jenis,nomor:body.nomor,berlaku_mulai:body.berlaku_mulai||null,berlaku_sampai:body.berlaku_sampai||null,biaya:body.biaya||0,depo:body.depo||'Banjarmasin',created_at:nowISO(),updated_at:nowISO()};
+      await dbPut('administratif',entry);
+      admList.push(entry);
+      await dbAudit(body._user||(user?user.username:'system'),'create','administratif',newId,body.jenis);
+      return{id:newId,message:'Data administratif ditambahkan'};
+    }
+    if(method==='PUT'&&id){
+      var idx=-1;
+      for(var i=0;i<admList.length;i++){if(admList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      admList[idx]=Object.assign({},admList[idx],{armada_id:parseInt(body.armada_id),jenis:body.jenis,nomor:body.nomor,berlaku_mulai:body.berlaku_mulai,berlaku_sampai:body.berlaku_sampai,biaya:body.biaya,depo:body.depo,updated_at:nowISO()});
+      await dbPut('administratif',admList[idx]);
+      await dbAudit(body._user||(user?user.username:'system'),'update','administratif',parseInt(id),'');
+      return{message:'Data administratif diperbarui'};
+    }
+    if(method==='DELETE'&&id){
+      var idx=-1;
+      for(var i=0;i<admList.length;i++){if(admList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      admList.splice(idx,1);
+      await dbDelete('administratif',parseInt(id));
+      await dbAudit(qs._user||(user?user.username:'system'),'delete','administratif',parseInt(id),'');
+      return{message:'Data administratif dihapus'};
+    }
+  }
+  if(entity==='mutasi'){
+    if(method==='GET'){
+      var list=mutasiList.map(function(m){
+        var arm=null;
+        for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===m.armada_id){arm=armadaList[i];break}}
+        return Object.assign({},m,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null});
+      });
+      if(qs.depo) list=list.filter(function(m){return m.depo_asal===qs.depo||m.depo_tujuan===qs.depo});
+      if(qs.status) list=list.filter(function(m){return m.status===qs.status});
+      list.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+      return list;
+    }
+    if(method==='POST'&&!action){
+      if(!body.armada_id) throw new Error('Pilih armada');
+      if(body.depo_asal===body.depo_tujuan) throw new Error('Depo tujuan harus berbeda');
+      var newId=await dbGetSequence('mutasi');
+      var entry={id:newId,armada_id:parseInt(body.armada_id),tanggal:body.tanggal||today(),depo_asal:body.depo_asal,depo_tujuan:body.depo_tujuan,alasan:body.alasan||'',status:'pending',approved_by:'',approved_at:null,rejected_by:'',rejected_reason:'',created_at:nowISO(),updated_at:nowISO()};
+      await dbPut('mutasi',entry);
+      mutasiList.push(entry);
+      await dbAudit(body._user||(user?user.username:'system'),'create','mutasi',newId,body.depo_asal+' -> '+body.depo_tujuan);
+      return{id:newId,message:'Mutasi diajukan'};
+    }
+    if(method==='PUT'&&id&&!action){
+      var idx=-1;
+      for(var i=0;i<mutasiList.length;i++){if(mutasiList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      if(mutasiList[idx].status==='approved') throw new Error('Mutasi sudah di-approve');
+      mutasiList[idx]=Object.assign({},mutasiList[idx],{armada_id:parseInt(body.armada_id),tanggal:body.tanggal,depo_asal:body.depo_asal,depo_tujuan:body.depo_tujuan,alasan:body.alasan,updated_at:nowISO()});
+      await dbPut('mutasi',mutasiList[idx]);
+      await dbAudit(body._user||(user?user.username:'system'),'update','mutasi',parseInt(id),'');
+      return{message:'Mutasi diperbarui'};
+    }
+    if(method==='DELETE'&&id){
+      var idx=-1;
+      for(var i=0;i<mutasiList.length;i++){if(mutasiList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      if(mutasiList[idx].status==='approved') throw new Error('Mutasi sudah di-approve');
+      mutasiList.splice(idx,1);
+      await dbDelete('mutasi',parseInt(id));
+      await dbAudit(qs._user||(user?user.username:'system'),'delete','mutasi',parseInt(id),'');
+      return{message:'Mutasi dihapus'};
+    }
+    if(action==='approve'){
+      var idx=-1;
+      for(var i=0;i<mutasiList.length;i++){if(mutasiList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      mutasiList[idx].status='approved';mutasiList[idx].approved_by=body.approved_by||'';mutasiList[idx].approved_at=nowISO();mutasiList[idx].updated_at=nowISO();
+      var armIdx=-1;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===mutasiList[idx].armada_id){armIdx=i;break}}
+      if(armIdx!==-1){armadaList[armIdx].depo=mutasiList[idx].depo_tujuan;await dbPut('armada',armadaList[armIdx])}
+      await dbPut('mutasi',mutasiList[idx]);
+      await dbAudit(body.approved_by||(user?user.username:'system'),'approve','mutasi',parseInt(id),body.notes||'');
+      return{message:'Mutasi disetujui, armada dipindahkan'};
+    }
+    if(action==='reject'){
+      var idx=-1;
+      for(var i=0;i<mutasiList.length;i++){if(mutasiList[i].id==id){idx=i;break}}
+      if(idx===-1) throw new Error('Data tidak ditemukan');
+      mutasiList[idx].status='rejected';mutasiList[idx].rejected_by=body.rejected_by||'';mutasiList[idx].rejected_reason=body.reason||'';mutasiList[idx].updated_at=nowISO();
+      await dbPut('mutasi',mutasiList[idx]);
+      await dbAudit(body.rejected_by||(user?user.username:'system'),'reject','mutasi',parseInt(id),body.reason||'');
+      return{message:'Mutasi ditolak'};
+    }
+  }
+  if(entity==='audit'){
+    var log=auditList.slice(-100).reverse();
+    return log;
+  }
+  if(entity==='export'&&parts[1]==='armada'){
+    var list=[].concat(armadaList);
+    if(qs.depo) list=list.filter(function(a){return a.depo===qs.depo});
+    list.sort(function(a,b){return a.depo.localeCompare(b.depo)||a.no_lambung.localeCompare(b.no_lambung)});
+    return list;
+  }
+  if(entity==='export'&&parts[1]==='bbm'){
+    var list=bbmList.map(function(b){
+      var arm=null;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===b.armada_id){arm=armadaList[i];break}}
+      return Object.assign({},b,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null});
+    });
+    if(qs.depo) list=list.filter(function(b){return b.depo===qs.depo});
+    if(qs.from) list=list.filter(function(b){return b.tanggal>=qs.from});
+    if(qs.to) list=list.filter(function(b){return b.tanggal<=qs.to});
+    list.sort(function(a,b){return new Date(b.tanggal)-new Date(a.tanggal)});
+    return list;
+  }
+  if(entity==='export'&&parts[1]==='administratif'){
+    var list=admList.map(function(a){
+      var arm=null;
+      for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===a.armada_id){arm=armadaList[i];break}}
+      return Object.assign({},a,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null});
+    });
+    if(qs.depo) list=list.filter(function(a){return a.depo===qs.depo});
+    list.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+    return list;
+  }
+  throw new Error('Endpoint tidak dikenal: '+method+' '+path);
+}
+
+async function doLogin(){
+  var username=$('loginUser').value.trim(),password=$('loginPass').value.trim();
+  if(!username||!password) return notif('Isi username dan password','warning');
+  $('loginError').style.display='none';
+  showLoading();
+  try{
+    var res=await api('POST','/auth/login',{username:username,password:password});
+    user=res;
+    if(!user.depo&&user.role==='admin') user.depo=null;
+    if(!user.role&&user.username) user.role=user.username;
+    localStorage.setItem('fleetGuardUser',JSON.stringify(user));
+    $('loginScreen').classList.remove('active');
+    $('app').classList.add('active');
+    $('loginPass').value='';
+    initApp();
+  }catch(e){
+    $('loginError').textContent=e.message;
+    $('loginError').style.display='block';
+  }finally{hideLoading()}
+}
+$('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+$('logoutBtn').onclick=function(){localStorage.removeItem('fleetGuardUser');user=null;$('app').classList.remove('active');$('loginScreen').classList.add('active');$('loginPass').value='';$('loginError').style.display='none';};
+function initApp(){
+  var initial=(user.nama||user.username).charAt(0).toUpperCase();
+  $('userAvatar').textContent=initial;
+  $('userName').textContent=user.nama||user.username;
+  $('userRole').textContent=user.role==='admin'?'Administrator Master':'User '+user.depo;
+  var isAdmin=user.role==='admin';
+  $('navApproval').style.display=isAdmin?'flex':'none';
+  $('navArmada').style.display=isAdmin?'flex':'none';
+  $('navAdm').style.display=isAdmin?'flex':'none';
+  $('navMutasi').style.display=isAdmin?'flex':'none';
+  $('navBbm').style.display=isAdmin?'none':'flex';
+  document.getElementById('syncBar').style.display='flex';
+  $('storageModeLabel').textContent=USE_SERVER?'Server (API)':'IndexedDB (Lokal)';
+  var armadaAdd=$('armadaAddBtn');if(armadaAdd)armadaAdd.style.display=isAdmin?'':'none';
+  var admAdd=$('admAddBtn');if(admAdd)admAdd.style.display=isAdmin?'':'none';
+  var mutasiAdd=$('mutasiAddBtn');if(mutasiAdd)mutasiAdd.style.display=isAdmin?'':'none';
+  loadAllData().then(function(){
+    navigate('dashboard');
+  });
+}
+document.querySelectorAll('.nav-item').forEach(function(el){el.onclick=function(){navigate(el.dataset.page)}});
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n.dataset.page===page)});
+  document.querySelectorAll('.page').forEach(function(p){p.style.display='none'});
+  var el=$('page-'+page);
+  if(el) el.style.display='block';
+  if(page==='dashboard')loadDashboard();
+  if(page==='armada'){if(user.role!=='admin')return navigate('dashboard');renderArmada()}
+  if(page==='bbm'){if(user.role==='admin')return navigate('dashboard');renderBBM();populateBBMFilterArmada()}
+  if(page==='administratif'){if(user.role!=='admin')return navigate('dashboard');renderAdministratif()}
+  if(page==='mutasi'){if(user.role!=='admin')return navigate('dashboard');renderMutasi()}
+  if(page==='approval'){if(user.role!=='admin')return navigate('dashboard');showApprovalTab('bbm');loadApprovalBbm();loadApprovalMutasi()}
+  if(page==='export')loadAudit();
+}
+async function loadAllData(){
+  showLoading();
+  try{
+    await loadAllFromDB();
+    if(currentPage==='dashboard')loadDashboard();
+    if(currentPage==='armada')renderArmada();
+    if(currentPage==='bbm'){renderBBM();populateBBMFilterArmada()}
+    if(currentPage==='administratif')renderAdministratif();
+    if(currentPage==='mutasi')renderMutasi();
+  }catch(e){notif('Gagal memuat data: '+e.message,'error')}
+  finally{hideLoading()}
+}
+
+async function loadArmada(){armadaList=await dbGetAll('armada')}
+function renderArmada(){
+  var tbody=$('armadaTableBody'),q=$('armadaSearch').value.toLowerCase();
+  var data=armadaList.filter(function(a){
+    if(user.role!=='admin'&&a.depo!==user.depo)return false;
+    return !q||(a.no_lambung||'').toLowerCase().includes(q)||(a.plat_no||'').toLowerCase().includes(q)||(a.sopir||'').toLowerCase().includes(q);
+  });
+  $('armadaInfo').textContent='Total: '+data.length+' armada';
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="13" class="text-center text-muted">Tidak ada data armada</td></tr>';
+  tbody.innerHTML=data.map(function(a,i){
+    var bbmEntries=bbmList.filter(function(b){return b.armada_id===a.id&&b.status==='approved'});
+    var odoTerakhir=bbmEntries.length?Math.max.apply(null,bbmEntries.map(function(b){return b.odo||0})):0;
+    var isAdmin=user.role==='admin';
+    return '<tr><td>'+(i+1)+'</td><td>'+(a.no_lambung||'-')+'</td><td>'+(a.plat_no||'-')+'</td><td>'+(a.merk||'-')+'</td><td>'+(a.tipe||'-')+'</td><td>'+(a.armada_type||'-')+'</td><td>'+(a.jenis_kendaraan||'-')+'</td><td>'+(a.status_unit||'-')+'</td><td>'+(a.tahun||'-')+'</td><td>'+(a.sopir||'-')+'</td><td>'+(a.depo||'-')+'</td><td>'+(odoTerakhir?fmt(odoTerakhir):'0')+'</td><td>'+(isAdmin?'<div class="btn-group"><button class="btn btn-sm btn-info" onclick="editArmada('+a.id+')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="hapusArmada('+a.id+')" title="Hapus"><i class="fas fa-trash"></i></button></div>':'<span class="text-muted">-</span>')+'</td></tr>';
+  }).join('');
+}
+$('armadaAddBtn').onclick=function(){
+  $('armadaModalTitle').textContent='Tambah Armada';$('armadaEditId').value='';
+  ['f_armada_no_lambung','f_armada_plat_no','f_armada_merk','f_armada_tipe','f_armada_tahun','f_armada_sopir','f_armada_telpon'].forEach(function(id){$(id).value=''});
+  $('f_armada_armada_type').value='SJA';$('f_armada_jenis_kendaraan').value='';$('f_armada_status_unit').value='UNIT BARU';
+  if(user.role!=='admin') $('f_armada_depo').value=user.depo;
+  openModal('modalArmada');
+};
+async function saveArmada(){
+  if(user.role!=='admin')return notif('Hanya Master yang bisa mengelola armada','warning');
+  var id=$('armadaEditId').value;
+  var body={no_lambung:$('f_armada_no_lambung').value.trim(),plat_no:$('f_armada_plat_no').value.trim(),merk:$('f_armada_merk').value.trim(),tipe:$('f_armada_tipe').value.trim(),armada_type:$('f_armada_armada_type').value,jenis_kendaraan:$('f_armada_jenis_kendaraan').value,status_unit:$('f_armada_status_unit').value,tahun:parseInt($('f_armada_tahun').value)||0,sopir:$('f_armada_sopir').value.trim(),telpon:$('f_armada_telpon').value.trim(),depo:$('f_armada_depo').value,_user:user.username};
+  if(!body.no_lambung||!body.plat_no)return notif('No Lambung dan Plat No wajib diisi','warning');
+  if(!await requireOTP())return;
+  showLoading();
+  try{if(id){await api('PUT','/armada/'+id,body);notif('Armada diperbarui','success')}else{await api('POST','/armada',body);notif('Armada ditambahkan','success')}closeModal('modalArmada');renderArmada()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function editArmada(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  var a=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id==id){a=armadaList[i];break}}
+  if(!a)return;
+  $('armadaModalTitle').textContent='Edit Armada';$('armadaEditId').value=id;
+  $('f_armada_no_lambung').value=a.no_lambung||'';$('f_armada_plat_no').value=a.plat_no||'';
+  $('f_armada_merk').value=a.merk||'';$('f_armada_tipe').value=a.tipe||'';
+  $('f_armada_armada_type').value=a.armada_type||'SJA';$('f_armada_jenis_kendaraan').value=a.jenis_kendaraan||'';$('f_armada_status_unit').value=a.status_unit||'UNIT BARU';
+  $('f_armada_tahun').value=a.tahun||'';
+  $('f_armada_sopir').value=a.sopir||'';$('f_armada_telpon').value=a.telpon||'';$('f_armada_depo').value=a.depo||'Banjarmasin';
+  openModal('modalArmada');
+}
+async function hapusArmada(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  if(!confirm('Hapus armada ini?'))return;
+  if(!await requireOTP())return;
+  showLoading();
+  try{await api('DELETE','/armada/'+id+'?_user='+user.username);notif('Armada dihapus','success');renderArmada()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+async function loadBBM(){bbmList=await dbGetAll('bbm');hitungSemuaKonsumsi()}
+function hitungSemuaKonsumsi(){
+  konsumsiData={};var grouped={};
+  bbmList.filter(function(b){return b.status==='approved'}).forEach(function(b){
+    if(!grouped[b.armada_id])grouped[b.armada_id]=[];
+    grouped[b.armada_id].push(b);
+  });
+  Object.keys(grouped).forEach(function(armId){
+    var entries=grouped[armId].sort(function(a,b){return new Date(a.tanggal||0)-new Date(b.tanggal||0)});
+    konsumsiData[armId]=[];
+    for(var i=1;i<entries.length;i++){
+      var prev=entries[i-1],curr=entries[i];
+      var selisih=curr.odo-prev.odo;
+      var konsumsi=curr.liter>0?(selisih/curr.liter):0;
+      konsumsiData[armId].push({id:curr.id,tanggal:curr.tanggal,odo_sekarang:curr.odo,odo_sebelum:prev.odo,selisih_km:selisih,liter:curr.liter,km_per_liter:Math.round(konsumsi*100)/100});
+    }
+  });
+  updateKonsumsiRataRata();
+}
+function updateKonsumsiRataRata(){
+  var totalKm=0,totalLiter=0;
+  Object.values(konsumsiData).forEach(function(arr){arr.forEach(function(k){totalKm+=k.selisih_km;totalLiter+=k.liter})});
+  var avg=totalLiter>0?(totalKm/totalLiter):0;
+  var armWithData=Object.keys(konsumsiData).filter(function(k){return konsumsiData[k].length>0}).length;
+  $('konsumsiRataRata').textContent=avg>0?avg.toFixed(2)+' km/l':'Belum ada data';
+  $('konsumsiArmadaInfo').textContent=armWithData>0?armWithData+' armada dengan data konsumsi':'';
+}
+function getKonsumsiForBBM(b){
+  if(b.status!=='approved')return null;
+  var armKonsumsi=konsumsiData[b.armada_id]||[];
+  return armKonsumsi.find(function(k){return k.id==b.id})||null;
+}
+var konsumsiPreviewTimer=null;
+function hitungKonsumsiPreview(){
+  clearTimeout(konsumsiPreviewTimer);
+  konsumsiPreviewTimer=setTimeout(async function(){
+    var armadaId=$('f_bbm_armada_id').value,odo=parseFloat($('f_bbm_odo').value)||0,liter=parseFloat($('f_bbm_liter').value)||0;
+    var preview=$('konsumsiPreview'),valueEl=$('konsumsiPreviewValue'),infoEl=$('konsumsiPreviewInfo');
+    if(!armadaId||!odo||!liter){preview.style.display='none';return;}
+    try{
+      var entries=bbmList.filter(function(b){return b.armada_id==armadaId&&b.status==='approved'});
+      if(!entries.length){preview.style.display='none';return;}
+      var sorted=entries.sort(function(a,b){return new Date(b.tanggal||0)-new Date(a.tanggal||0)});
+      var lastOdo=sorted[0].odo;
+      var selisih=odo-lastOdo;
+      var konsumsi=selisih>0&&liter>0?(selisih/liter):0;
+      preview.style.display='block';
+      var cls=konsumsi>=8?'konsumsi-baik':konsumsi>=5?'konsumsi-sedang':'konsumsi-buruk';
+      valueEl.textContent=konsumsi>0?konsumsi.toFixed(2)+' km/l':'N/A';
+      valueEl.className=cls;
+      infoEl.innerHTML=konsumsi>0?'(ODO sebelumnya: '+fmt(lastOdo)+' km, selisih: '+fmt(selisih)+' km, <span class="'+cls+'">'+konsumsi.toFixed(2)+' km/l</span>)':'(ODO sebelumnya: '+fmt(lastOdo)+' km, tidak bisa dihitung)';
+    }catch(e){preview.style.display='none'}
+  },300);
+}
+
+function renderBBM(){
+  var tbody=$('bbmTableBody'),q=$('bbmSearch').value.toLowerCase(),filterArmada=$('bbmFilterArmada').value,filterStatus=$('bbmFilterStatus').value;
+  var data=bbmList.filter(function(a){
+    if(user.role!=='admin'&&a.depo!==user.depo)return false;
+    if(filterArmada&&a.armada_id!=filterArmada)return false;
+    if(filterStatus&&a.status!==filterStatus)return false;
+    return !q||(a.armada_no_lambung||'').toLowerCase().includes(q)||(a.tujuan||'').toLowerCase().includes(q);
+  });
+  data=data.map(function(b){var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===b.armada_id){arm=armadaList[i];break}}return Object.assign({},b,{armada_no_lambung:arm?arm.no_lambung:null})});
+  $('bbmInfo').textContent='Menampilkan '+data.length+' data BBM';
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="12" class="text-center text-muted">Tidak ada data BBM</td></tr>';
+  tbody.innerHTML=data.map(function(b,i){
+    var konsumsi=getKonsumsiForBBM(b);
+    var konsumsiHtml=konsumsi?'<span class="'+(konsumsi.km_per_liter>=8?'konsumsi-baik':konsumsi.km_per_liter>=5?'konsumsi-sedang':'konsumsi-buruk')+'">'+konsumsi.km_per_liter.toFixed(2)+' km/l</span>':'<span class="text-muted">-</span>';
+    var statusClass=b.status==='approved'?'badge-success':b.status==='rejected'?'badge-danger':'badge-warning';
+    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(b.tanggal||b.created_at)+'</td><td>'+(b.armada_no_lambung||b.armada_id||'-')+'</td><td>'+(b.jenis_bbm||'-')+'</td><td>'+fmt(b.odo||0)+'</td><td>'+fmt(b.liter||0)+'</td><td>'+rupiah(b.harga_per_liter||0)+'</td><td>'+rupiah(b.total_harga||0)+'</td><td>'+konsumsiHtml+'</td><td>'+(b.tujuan||'-')+'</td><td><span class="badge '+statusClass+'">'+(b.status||'pending')+'</span></td><td><div class="btn-group">'+(b.status!=='approved'?'<button class="btn btn-sm btn-info" onclick="editBBM('+b.id+')" title="Edit"><i class="fas fa-edit"></i></button>':'')+(b.status!=='approved'?'<button class="btn btn-sm btn-danger" onclick="hapusBBM('+b.id+')" title="Hapus"><i class="fas fa-trash"></i></button>':'')+'<button class="btn btn-sm btn-secondary" onclick="detailKonsumsi('+b.armada_id+')" title="Detail Konsumsi"><i class="fas fa-chart-line"></i></button></div></td></tr>';
+  }).join('');
+}
+function hitungTotalBBM(){
+  var liter=parseFloat($('f_bbm_liter').value)||0,harga=parseFloat($('f_bbm_harga').value)||0;
+  $('f_bbm_total').value=rupiah(liter*harga);
+}
+function populateArmadaDropdown(selectId){
+  var sel=$(selectId);sel.innerHTML='<option value="">-- Pilih Armada --</option>';
+  var filtered=armadaList;
+  if(user.role!=='admin')filtered=armadaList.filter(function(a){return a.depo===user.depo});
+  filtered.forEach(function(a){var opt=document.createElement('option');opt.value=a.id;opt.textContent=a.no_lambung+' - '+a.plat_no+' ('+a.depo+')';sel.appendChild(opt)});
+}
+function populateBBMFilterArmada(){
+  var sel=$('bbmFilterArmada');sel.innerHTML='<option value="">Semua Armada</option>';
+  armadaList.forEach(function(a){var opt=document.createElement('option');opt.value=a.id;opt.textContent=a.no_lambung+' - '+a.plat_no;sel.appendChild(opt)});
+}
+$('bbmAddBtn').onclick=function(){
+  $('bbmModalTitle').textContent='Input BBM';$('bbmEditId').value='';
+  populateArmadaDropdown('f_bbm_armada_id');$('f_bbm_tanggal').value=today();
+  ['f_bbm_odo','f_bbm_liter','f_bbm_harga','f_bbm_tujuan','f_bbm_keterangan'].forEach(function(id){$(id).value=''});
+  $('f_bbm_jenis').value='';$('f_bbm_total').value='';$('konsumsiPreview').style.display='none';
+  if(user.role!=='admin')$('f_bbm_depo').value=user.depo;
+  openModal('modalBBM');
+};
+async function saveBBM(){
+  var id=$('bbmEditId').value,liter=parseFloat($('f_bbm_liter').value)||0,harga=parseFloat($('f_bbm_harga').value)||0;
+  var body={armada_id:$('f_bbm_armada_id').value,tanggal:$('f_bbm_tanggal').value||today(),jenis_bbm:$('f_bbm_jenis').value,odo:parseInt($('f_bbm_odo').value)||0,liter:liter,harga_per_liter:harga,total_harga:liter*harga,tujuan:$('f_bbm_tujuan').value.trim(),keterangan:$('f_bbm_keterangan').value.trim(),depo:$('f_bbm_depo').value,created_by:user.username,_user:user.username};
+  if(!body.armada_id)return notif('Pilih armada','warning');
+  if(!body.liter||!body.harga_per_liter)return notif('Isi liter dan harga','warning');
+  if(!await requireOTP())return;
+  showLoading();
+  try{if(id){await api('PUT','/bbm/'+id,body);notif('BBM diperbarui','success')}else{await api('POST','/bbm',body);notif('BBM dicatat','success')}closeModal('modalBBM');renderBBM();loadApprovalBbm()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function editBBM(id){
+  var b=null;for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){b=bbmList[i];break}}
+  if(!b)return;
+  $('bbmModalTitle').textContent='Edit BBM';$('bbmEditId').value=id;
+  populateArmadaDropdown('f_bbm_armada_id');$('f_bbm_armada_id').value=b.armada_id||'';
+  $('f_bbm_tanggal').value=b.tanggal?b.tanggal.slice(0,10):today();
+  $('f_bbm_odo').value=b.odo||'';$('f_bbm_liter').value=b.liter||'';$('f_bbm_harga').value=b.harga_per_liter||'';
+  $('f_bbm_total').value=rupiah((b.liter||0)*(b.harga_per_liter||0));
+  $('f_bbm_jenis').value=b.jenis_bbm||'';
+  $('f_bbm_tujuan').value=b.tujuan||'';$('f_bbm_keterangan').value=b.keterangan||'';$('f_bbm_depo').value=b.depo||'Banjarmasin';
+  $('konsumsiPreview').style.display='none';openModal('modalBBM');
+}
+async function hapusBBM(id){
+  var b=null;for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){b=bbmList[i];break}}
+  if(b&&b.status==='approved')return notif('Data sudah di-approve, tidak bisa dihapus','warning');
+  if(!confirm('Hapus data BBM ini?'))return;
+  if(!await requireOTP())return;
+  showLoading();
+  try{await api('DELETE','/bbm/'+id+'?_user='+user.username);notif('BBM dihapus','success');renderBBM();loadApprovalBbm()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function detailKonsumsi(armadaId){
+  if(!armadaId)return;
+  var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id==armadaId){arm=armadaList[i];break}}
+  if(!arm)return notif('Armada tidak ditemukan','error');
+  var entries=konsumsiData[armadaId]||[];
+  var content=$('detailKonsumsiContent');
+  if(!entries.length){content.innerHTML='<p class="text-muted">Belum ada data konsumsi. Minimal perlu 2 transaksi BBM yang sudah di-approve.</p>';}
+  else{
+    var totalKm=0,totalLiter=0;
+    entries.forEach(function(e){totalKm+=e.selisih_km;totalLiter+=e.liter});
+    var avg=totalLiter>0?(totalKm/totalLiter):0;
+    var clsAvg=avg>=8?'konsumsi-baik':avg>=5?'konsumsi-sedang':'konsumsi-buruk';
+    content.innerHTML='<div class="konsumsi-info"><i class="fas fa-chart-line"></i><span>Armada: <strong>'+arm.no_lambung+'</strong> ('+arm.plat_no+') | Rata-rata: <strong class="'+clsAvg+'" style="font-size:1.1rem">'+avg.toFixed(2)+' km/liter</strong></span></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>ODO Sebelum</th><th>ODO Sekarang</th><th>Selisih (km)</th><th>Liter</th><th>Km/Liter</th></tr></thead><tbody>'+entries.map(function(e){var cls=e.km_per_liter>=8?'konsumsi-baik':e.km_per_liter>=5?'konsumsi-sedang':'konsumsi-buruk';return '<tr><td>'+dateStr(e.tanggal)+'</td><td>'+fmt(e.odo_sebelum)+'</td><td>'+fmt(e.odo_sekarang)+'</td><td>'+fmt(e.selisih_km)+'</td><td>'+fmt(e.liter)+'</td><td class="'+cls+'">'+e.km_per_liter.toFixed(2)+' km/l</td></tr>'}).join('')+'</tbody></table></div>';
+  }
+  openModal('modalDetailKonsumsi');
+}
+
+async function loadAdministratif(){admList=await dbGetAll('administratif')}
+function populateAdmArmada(selectId){
+  var sel=$(selectId);sel.innerHTML='<option value="">-- Pilih Armada --</option>';
+  var filtered=armadaList;
+  if(user.role!=='admin')filtered=armadaList.filter(function(a){return a.depo===user.depo});
+  filtered.forEach(function(a){var opt=document.createElement('option');opt.value=a.id;opt.textContent=a.no_lambung+' - '+a.plat_no;sel.appendChild(opt)});
+}
+function renderAdministratif(){
+  var tbody=$('admTableBody'),q=$('admSearch').value.toLowerCase(),filterJenis=$('admFilterJenis').value;
+  var data=admList.map(function(a){var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===a.armada_id){arm=armadaList[i];break}}return Object.assign({},a,{armada_no_lambung:arm?arm.no_lambung:null})});
+  data=data.filter(function(a){
+    if(user.role!=='admin'&&a.depo!==user.depo)return false;
+    if(filterJenis&&a.jenis!==filterJenis)return false;
+    return !q||(a.armada_no_lambung||'').toLowerCase().includes(q)||(a.nomor||'').toLowerCase().includes(q);
+  });
+  data.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+  $('admInfo').textContent='Total: '+data.length+' data';
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="9" class="text-center text-muted">Tidak ada data</td></tr>';
+  tbody.innerHTML=data.map(function(a,i){
+    var exp=a.berlaku_sampai?new Date(a.berlaku_sampai):null;
+    var cls=exp&&exp<new Date()?'text-danger':'';
+    var isAdmin=user.role==='admin';
+    return '<tr><td>'+(i+1)+'</td><td>'+(a.armada_no_lambung||'-')+'</td><td>'+a.jenis+'</td><td>'+a.nomor+'</td><td class="'+cls+'">'+(a.berlaku_sampai?dateStr(a.berlaku_sampai):'-')+'</td><td>'+(a.berlaku_mulai?dateStr(a.berlaku_mulai):'-')+'</td><td>'+rupiah(a.biaya||0)+'</td><td>'+(a.depo||'-')+'</td><td>'+(isAdmin?'<div class="btn-group"><button class="btn btn-sm btn-info" onclick="editAdm('+a.id+')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="hapusAdm('+a.id+')" title="Hapus"><i class="fas fa-trash"></i></button></div>':'<span class="text-muted">-</span>')+'</td></tr>';
+  }).join('');
+}
+$('admAddBtn').onclick=function(){
+  $('admModalTitle').textContent='Tambah Administratif';$('admEditId').value='';
+  populateAdmArmada('f_adm_armada_id');
+  ['f_adm_nomor','f_adm_berlaku_mulai','f_adm_berlaku_sampai','f_adm_biaya'].forEach(function(id){$(id).value=''});
+  $('f_adm_jenis').value='KIR';
+  if(user.role!=='admin')$('f_adm_depo').value=user.depo;
+  openModal('modalAdm');
+};
+async function saveAdm(){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  var id=$('admEditId').value;
+  var body={armada_id:$('f_adm_armada_id').value,jenis:$('f_adm_jenis').value,nomor:$('f_adm_nomor').value.trim(),berlaku_mulai:$('f_adm_berlaku_mulai').value,berlaku_sampai:$('f_adm_berlaku_sampai').value,biaya:parseFloat($('f_adm_biaya').value)||0,depo:$('f_adm_depo').value,_user:user.username};
+  if(!body.armada_id||!body.jenis||!body.nomor)return notif('Lengkapi data armada, jenis, dan nomor','warning');
+  if(!await requireOTP())return;
+  showLoading();
+  try{if(id){await api('PUT','/administratif/'+id,body);notif('Data diperbarui','success')}else{await api('POST','/administratif',body);notif('Data ditambahkan','success')}closeModal('modalAdm');renderAdministratif()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function editAdm(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  var a=null;for(var i=0;i<admList.length;i++){if(admList[i].id==id){a=admList[i];break}}
+  if(!a)return;
+  $('admModalTitle').textContent='Edit Administratif';$('admEditId').value=id;
+  populateAdmArmada('f_adm_armada_id');$('f_adm_armada_id').value=a.armada_id||'';
+  $('f_adm_jenis').value=a.jenis||'KIR';$('f_adm_nomor').value=a.nomor||'';
+  $('f_adm_berlaku_mulai').value=a.berlaku_mulai?a.berlaku_mulai.slice(0,10):'';
+  $('f_adm_berlaku_sampai').value=a.berlaku_sampai?a.berlaku_sampai.slice(0,10):'';
+  $('f_adm_biaya').value=a.biaya||'';$('f_adm_depo').value=a.depo||'Banjarmasin';
+  openModal('modalAdm');
+}
+async function hapusAdm(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  if(!confirm('Hapus data ini?'))return;
+  if(!await requireOTP())return;
+  showLoading();
+  try{await api('DELETE','/administratif/'+id+'?_user='+user.username);notif('Data dihapus','success');renderAdministratif()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+async function loadMutasi(){mutasiList=await dbGetAll('mutasi')}
+function renderMutasi(){
+  var tbody=$('mutasiTableBody'),q=$('mutasiSearch').value.toLowerCase();
+  var fs=$('mutasiFilterStatus');var filterStatus=fs?fs.value:'';
+  var data=mutasiList.map(function(m){var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===m.armada_id){arm=armadaList[i];break}}return Object.assign({},m,{armada_no_lambung:arm?arm.no_lambung:null,armada_plat_no:arm?arm.plat_no:null})});
+  data=data.filter(function(m){
+    if(user.role!=='admin'&&m.depo_asal!==user.depo&&m.depo_tujuan!==user.depo)return false;
+    if(filterStatus&&m.status!==filterStatus)return false;
+    return !q||(m.armada_no_lambung||'').toLowerCase().includes(q)||(m.depo_asal||'').toLowerCase().includes(q);
+  });
+  data.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+  $('mutasiInfo').textContent='Total: '+data.length+' mutasi';
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="9" class="text-center text-muted">Tidak ada data</td></tr>';
+  tbody.innerHTML=data.map(function(m,i){
+    var statusClass=m.status==='approved'?'badge-success':m.status==='rejected'?'badge-danger':'badge-warning';
+    var isAdmin=user.role==='admin';
+    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(m.tanggal||m.created_at)+'</td><td>'+(m.armada_no_lambung||'-')+'</td><td>'+(m.depo_asal||'-')+'</td><td><i class="fas fa-arrow-right"></i> '+(m.depo_tujuan||'-')+'</td><td>'+(m.alasan||'-')+'</td><td><span class="badge '+statusClass+'">'+m.status+'</span></td><td>'+(m.approved_by?'Oleh '+m.approved_by:'')+(m.rejected_reason?'<br><small>'+m.rejected_reason+'</small>':'')+'</td><td>'+(isAdmin&&m.status==='pending'?'<div class="btn-group"><button class="btn btn-sm btn-info" onclick="editMutasi('+m.id+')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="hapusMutasi('+m.id+')" title="Hapus"><i class="fas fa-trash"></i></button></div>':'<span class="text-muted">-</span>')+'</td></tr>';
+  }).join('');
+}
+$('mutasiAddBtn').onclick=function(){
+  $('mutasiModalTitle').textContent='Ajukan Mutasi';$('mutasiEditId').value='';
+  populateArmadaDropdown('f_mutasi_armada_id');$('f_mutasi_tanggal').value=today();
+  $('f_mutasi_alasan').value='';
+  $('f_mutasi_depo_asal').value=user.role==='admin'?'':(user.depo||'');
+  $('f_mutasi_depo_tujuan').value='';
+  openModal('modalMutasi');
+};
+async function saveMutasi(){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  var id=$('mutasiEditId').value;
+  var body={armada_id:$('f_mutasi_armada_id').value,tanggal:$('f_mutasi_tanggal').value||today(),depo_asal:$('f_mutasi_depo_asal').value,depo_tujuan:$('f_mutasi_depo_tujuan').value,alasan:$('f_mutasi_alasan').value.trim(),_user:user.username};
+  if(!body.armada_id)return notif('Pilih armada','warning');
+  if(body.depo_asal===body.depo_tujuan)return notif('Depo tujuan harus berbeda','warning');
+  if(!await requireOTP())return;
+  showLoading();
+  try{if(id){await api('PUT','/mutasi/'+id,body);notif('Mutasi diperbarui','success')}else{await api('POST','/mutasi',body);notif('Mutasi diajukan','success')}closeModal('modalMutasi');renderMutasi();loadApprovalMutasi()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function editMutasi(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  var m=null;for(var i=0;i<mutasiList.length;i++){if(mutasiList[i].id==id){m=mutasiList[i];break}}
+  if(!m)return;
+  $('mutasiModalTitle').textContent='Edit Mutasi';$('mutasiEditId').value=id;
+  populateArmadaDropdown('f_mutasi_armada_id');$('f_mutasi_armada_id').value=m.armada_id||'';
+  $('f_mutasi_tanggal').value=m.tanggal?m.tanggal.slice(0,10):today();
+  $('f_mutasi_depo_asal').value=m.depo_asal||'';$('f_mutasi_depo_tujuan').value=m.depo_tujuan||'';
+  $('f_mutasi_alasan').value=m.alasan||'';openModal('modalMutasi');
+}
+async function hapusMutasi(id){
+  if(user.role!=='admin')return notif('Hanya Master','warning');
+  if(!confirm('Hapus mutasi ini?'))return;
+  if(!await requireOTP())return;
+  showLoading();
+  try{await api('DELETE','/mutasi/'+id+'?_user='+user.username);notif('Mutasi dihapus','success');renderMutasi();loadApprovalMutasi()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+
+function loadApprovalBbm(){
+  var tbody=$('approvalBbmTable');
+  var data=bbmList.filter(function(b){return b.status==='pending'});
+  var countEl=$('appBbmCount');if(countEl)countEl.textContent=data.length;
+  if(user.role!=='admin')return;
+  data.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="10" class="text-center text-muted">Tidak ada pengajuan BBM pending</td></tr>';
+  tbody.innerHTML=data.map(function(b,i){
+    var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===b.armada_id){arm=armadaList[j];break}}
+    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(b.tanggal||b.created_at)+'</td><td>'+(arm?arm.no_lambung:'-')+'</td><td>'+(b.jenis_bbm||'-')+'</td><td>'+fmt(b.odo||0)+'</td><td>'+fmt(b.liter||0)+'</td><td>'+rupiah(b.harga_per_liter||0)+'</td><td>'+rupiah(b.total_harga||0)+'</td><td>'+(b.tujuan||'-')+'</td><td><button class="btn btn-sm btn-success" onclick="approveBbm('+b.id+')"><i class="fas fa-check"></i> Approve</button></td><td><button class="btn btn-sm btn-danger" onclick="rejectBbm('+b.id+')"><i class="fas fa-times"></i> Tolak</button></td></tr>';
+  }).join('');
+}
+function loadApprovalMutasi(){
+  var tbody=$('approvalMutasiTable');
+  var data=mutasiList.filter(function(m){return m.status==='pending'});
+  var countEl=$('appMutasiCount');if(countEl)countEl.textContent=data.length;
+  if(user.role!=='admin')return;
+  data.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="6" class="text-center text-muted">Tidak ada pengajuan mutasi pending</td></tr>';
+  tbody.innerHTML=data.map(function(m,i){
+    var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===m.armada_id){arm=armadaList[j];break}}
+    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(m.tanggal||m.created_at)+'</td><td>'+(arm?arm.no_lambung:'-')+'</td><td>'+(m.depo_asal||'-')+' <i class="fas fa-arrow-right"></i> '+(m.depo_tujuan||'-')+'</td><td>'+(m.alasan||'-')+'</td><td><button class="btn btn-sm btn-success" onclick="approveMutasi('+m.id+')"><i class="fas fa-check"></i> Approve</button></td><td><button class="btn btn-sm btn-danger" onclick="rejectMutasi('+m.id+')"><i class="fas fa-times"></i> Tolak</button></td></tr>';
+  }).join('');
+}
+
+async function loadDashboard(){
+  showLoading();
+  try{
+    var totalArmada=armadaList.length;
+    var armadaByDepo={},totalBbm=bbmList.length,bbmPending=0,bbmTotalLiter=0,bbmTotalBiaya=0;
+    armadaList.forEach(function(a){armadaByDepo[a.depo]=(armadaByDepo[a.depo]||0)+1});
+    bbmList.forEach(function(b){
+      if(b.status==='pending')bbmPending++;
+      if(b.status==='approved'){bbmTotalLiter+=b.liter||0;bbmTotalBiaya+=b.total_harga||0}
+    });
+    var stats=$('statsGrid');
+    if(stats)stats.innerHTML='<div class="stat-card"><div class="stat-icon" style="background:var(--primary)"><i class="fas fa-truck"></i></div><div class="stat-content"><div class="stat-value">'+totalArmada+'</div><div class="stat-label">Total Armada</div></div></div><div class="stat-card"><div class="stat-icon" style="background:var(--warning)"><i class="fas fa-clock"></i></div><div class="stat-content"><div class="stat-value">'+bbmPending+'</div><div class="stat-label">BBM Pending</div></div></div><div class="stat-card"><div class="stat-icon" style="background:var(--success)"><i class="fas fa-gas-pump"></i></div><div class="stat-content"><div class="stat-value">'+fmt(bbmTotalLiter)+' L</div><div class="stat-label">Total BBM Disetujui</div></div></div><div class="stat-card"><div class="stat-icon" style="background:var(--accent)"><i class="fas fa-money-bill"></i></div><div class="stat-content"><div class="stat-value">'+rupiah(bbmTotalBiaya)+'</div><div class="stat-label">Total Biaya BBM</div></div></div>';
+    var armadaContainer=$('armadaPerDepo');
+    if(armadaContainer){
+      var depoHtml='';Object.keys(armadaByDepo).sort().forEach(function(d){depoHtml+='<div class="stat-card-inline"><div class="stat-value">'+armadaByDepo[d]+'</div><div class="stat-label">'+d+'</div></div>'});
+      armadaContainer.innerHTML=depoHtml||'<p class="text-muted">Belum ada data</p>';
+    }
+    var recentContainer=$('bbmTerbaru');
+    if(recentContainer){
+      var recent=bbmList.slice(-10).reverse();
+      var recentHtml=recent.length?'<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Armada</th><th>Jenis BBM</th><th>Liter</th><th>Status</th></tr></thead><tbody>'+recent.map(function(b){
+        var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===b.armada_id){arm=armadaList[i];break}}
+        var sClass=b.status==='approved'?'badge-success':b.status==='rejected'?'badge-danger':'badge-warning';
+        return '<tr><td>'+dateStr(b.tanggal)+'</td><td>'+(arm?arm.no_lambung:'-')+'</td><td>'+(b.jenis_bbm||'-')+'</td><td>'+fmt(b.liter)+' L</td><td><span class="badge '+sClass+'">'+b.status+'</span></td></tr>';
+      }).join('')+'</tbody></table></div>':'<p class="text-muted">Belum ada transaksi BBM</p>';
+      recentContainer.innerHTML=recentHtml;
+    }
+    // administratif expiring in 30 days
+    var now=new Date(),soon=new Date(now.getTime()+30*86400000);
+    var admExpiring=admList.filter(function(a){return a.berlaku_sampai&&new Date(a.berlaku_sampai)>=now&&new Date(a.berlaku_sampai)<=soon});
+    admExpiring.sort(function(a,b){return new Date(a.berlaku_sampai)-new Date(b.berlaku_sampai)});
+    var chartBox=$('statsChart');
+    if(chartBox){
+      var expHtml=admExpiring.length?'<table><thead><tr><th>Armada</th><th>Jenis</th><th>Berlaku Sampai</th></tr></thead><tbody>'+admExpiring.map(function(a){
+        var arm=null;for(var i=0;i<armadaList.length;i++){if(armadaList[i].id===a.armada_id){arm=armadaList[i];break}}
+        return '<tr><td>'+(arm?arm.no_lambung:'-')+'</td><td>'+a.jenis+'</td><td class="text-warning">'+dateStr(a.berlaku_sampai)+'</td></tr>';
+      }).join('')+'</tbody></table>':'<p class="text-muted">Tidak ada dokumen kadaluwarsa dalam 30 hari</p>';
+      chartBox.innerHTML='<h3><i class="fas fa-exclamation-triangle" style="color:var(--warning)"></i> Dokumen Akan Kadaluwarsa</h3>'+expHtml;
+    }
+    $('dashboardDepoLabel').textContent='Selamat datang, '+(user.nama||user.username)+'!';
+  }catch(e){notif('Gagal memuat dashboard: '+e.message,'error')}
+  finally{hideLoading()}
+}
+function loadAudit(){
+  var tbody=$('auditTableBody');
+  var data=auditList.slice(-100).reverse();
+  if(!data.length)return tbody.innerHTML='<tr><td colspan="5" class="text-center text-muted">Belum ada aktivitas</td></tr>';
+  tbody.innerHTML=data.map(function(a,i){return '<tr><td>'+(i+1)+'</td><td>'+dateStr(a.timestamp)+'<br><small>'+timeStr(a.timestamp)+'</small></td><td>'+(a.user||'-')+'</td><td><span class="badge badge-info">'+a.action+'</span> '+a.entity+(a.entity_id?' #'+a.entity_id:'')+'</td><td><small>'+(a.detail||'')+'</small></td></tr>'}).join('');
+}
+function doBackup(){
+  var data={users:userList,armada:armadaList,bbm:bbmList,administratif:admList,mutasi:mutasiList,audit:auditList,sequences:dbSeqs,_meta:{version:1,exported_at:new Date().toISOString()}};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='fleet-erp-backup-'+today()+'.json';a.click();
+  URL.revokeObjectURL(a.href);
+  notif('Backup berhasil diunduh','success');
+}
+function exportExcel(type){
+  var data=[];
+  if(type==='armada'){
+    var title='Data Armada';data.push(['No','No Lambung','Plat No','Merk','Tipe','Armada','Jenis Kendaraan','Status Unit','Tahun','Sopir','Depo']);
+    armadaList.forEach(function(a,i){
+      if(user.role!=='admin'&&a.depo!==user.depo)return;
+      data.push([i+1,a.no_lambung,a.plat_no,a.merk,a.tipe,a.armada_type,a.jenis_kendaraan,a.status_unit,a.tahun,a.sopir,a.depo])
+    });
+  }else if(type==='bbm'){
+    var title='Data BBM';data.push(['No','Tanggal','Armada','Jenis BBM','ODO','Liter','Harga/Liter','Total Harga','Tujuan','Status']);
+    bbmList.forEach(function(b,i){
+      var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===b.armada_id){arm=armadaList[j];break}}
+      if(user.role!=='admin'&&b.depo!==user.depo)return;
+      data.push([i+1,dateStr(b.tanggal),arm?arm.no_lambung:'-',b.jenis_bbm||'',b.odo,b.liter,b.harga_per_liter,b.total_harga,b.tujuan,b.status])
+    });
+  }else if(type==='administratif'){
+    var title='Data Administratif';data.push(['No','Armada','Jenis','Nomor','Berlaku Mulai','Berlaku Sampai','Biaya','Depo']);
+    admList.forEach(function(a,i){
+      var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===a.armada_id){arm=armadaList[j];break}}
+      if(user.role!=='admin'&&a.depo!==user.depo)return;
+      data.push([i+1,arm?arm.no_lambung:'-',a.jenis,a.nomor,a.berlaku_mulai?dateStr(a.berlaku_mulai):'',a.berlaku_sampai?dateStr(a.berlaku_sampai):'',a.biaya,a.depo])
+    });
+  }else return;
+  var csv='\uFEFF'+data.map(function(r){return r.map(function(c){return'"'+(c||'')+'"'}).join(',')}).join('\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=title.replace(/\s/g,'_')+'_'+today()+'.csv';a.click();
+  URL.revokeObjectURL(a.href);
+  notif('File CSV diunduh','success');
+}
+function exportPDF(type){
+  var w=window.open('','_blank');
+  var title='Fleet ERP';
+  var todayStr=today();
+  var styles='<style>body{font-family:Arial,sans-serif;font-size:12px;margin:20px}h2{color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:5px}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#1a237e;color:#fff;padding:6px 8px;text-align:left;font-size:11px}td{padding:4px 8px;border:1px solid #ddd}tr:nth-child(even){background:#f5f5f5}.footer{margin-top:20px;text-align:center;color:#666;font-size:10px}</style>';
+  var rows='';
+  if(type==='armada'){
+    title='Data Armada';
+    rows=armadaList.map(function(a,i){
+      if(user.role!=='admin'&&a.depo!==user.depo)return '';
+      return '<tr><td>'+(i+1)+'</td><td>'+(a.no_lambung||'')+'</td><td>'+(a.plat_no||'')+'</td><td>'+(a.merk||'')+'</td><td>'+(a.tipe||'')+'</td><td>'+(a.armada_type||'')+'</td><td>'+(a.jenis_kendaraan||'')+'</td><td>'+(a.status_unit||'')+'</td><td>'+(a.tahun||'')+'</td><td>'+(a.sopir||'')+'</td><td>'+(a.depo||'')+'</td></tr>'
+    }).filter(Boolean).join('');
+    var headers=['No','No Lambung','Plat No','Merk','Tipe','Armada','Jenis Kendaraan','Status Unit','Tahun','Sopir','Depo'];
+    w.document.write('<!DOCTYPE html><html><head><title>'+title+'</title>'+styles+'</head><body><h2>'+title+'</h2><p>Tanggal: '+todayStr+'</p><table><thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="footer">Dicetak dari Fleet ERP</div></body></html>');
+  }else if(type==='bbm'){
+    title='Data BBM';
+    rows=bbmList.map(function(b,i){
+      var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===b.armada_id){arm=armadaList[j];break}}
+      if(user.role!=='admin'&&b.depo!==user.depo)return '';
+      var sClass=b.status==='approved'?'color:green':b.status==='rejected'?'color:red':'color:orange';
+      return '<tr><td>'+(i+1)+'</td><td>'+(b.tanggal?dateStr(b.tanggal):'')+'</td><td>'+(arm?arm.no_lambung:'')+'</td><td>'+(b.jenis_bbm||'')+'</td><td>'+(b.odo||'')+'</td><td>'+(b.liter||'')+'</td><td>'+rupiah(b.harga_per_liter||0)+'</td><td>'+rupiah(b.total_harga||0)+'</td><td>'+(b.tujuan||'')+'</td><td style="'+sClass+'">'+(b.status||'')+'</td></tr>'
+    }).filter(Boolean).join('');
+    var headers=['No','Tanggal','Armada','Jenis BBM','ODO','Liter','Harga/Liter','Total','Tujuan','Status'];
+    w.document.write('<!DOCTYPE html><html><head><title>'+title+'</title>'+styles+'</head><body><h2>'+title+'</h2><p>Tanggal: '+todayStr+'</p><table><thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="footer">Dicetak dari Fleet ERP</div></body></html>');
+  }else if(type==='administratif'){
+    title='Data Administratif';
+    rows=admList.map(function(a,i){
+      var arm=null;for(var j=0;j<armadaList.length;j++){if(armadaList[j].id===a.armada_id){arm=armadaList[j];break}}
+      if(user.role!=='admin'&&a.depo!==user.depo)return '';
+      return '<tr><td>'+(i+1)+'</td><td>'+(arm?arm.no_lambung:'')+'</td><td>'+(a.jenis||'')+'</td><td>'+(a.nomor||'')+'</td><td>'+(a.berlaku_mulai?dateStr(a.berlaku_mulai):'')+'</td><td>'+(a.berlaku_sampai?dateStr(a.berlaku_sampai):'')+'</td><td>'+rupiah(a.biaya||0)+'</td><td>'+(a.depo||'')+'</td></tr>'
+    }).filter(Boolean).join('');
+    var headers=['No','Armada','Jenis','Nomor','Mulai','Sampai','Biaya','Depo'];
+    w.document.write('<!DOCTYPE html><html><head><title>'+title+'</title>'+styles+'</head><body><h2>'+title+'</h2><p>Tanggal: '+todayStr+'</p><table><thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table><div class="footer">Dicetak dari Fleet ERP</div></body></html>');
+  }else{notif('Tipe tidak dikenal','error');w.close();return}
+  w.document.close();
+  w.focus();
+  setTimeout(function(){w.print()},500);
+}
+
+function timeStr(d){if(!d)return'-';try{var dt=new Date(d);return dt.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}catch(e){return'-'}}
+async function confirmApprove(){
+  if(!await requireOTP())return;
+  var type=$('approveType').value,id=parseInt($('approveId').value);
+  var notes=$('f_approve_notes').value.trim();
+  if(type==='bbm'){await approveBbmDirect(id,notes)}
+  else if(type==='mutasi'){await approveMutasiDirect(id,notes)}
+  closeModal('modalApprove');$('f_approve_notes').value='';
+}
+async function confirmReject(){
+  if(!await requireOTP())return;
+  var type=$('rejectType').value,id=parseInt($('rejectId').value);
+  var reason=$('f_reject_reason').value.trim();
+  if(!reason)return notif('Alasan penolakan wajib diisi','warning');
+  if(type==='bbm'){await rejectBbmDirect(id,reason)}
+  else if(type==='mutasi'){await rejectMutasiDirect(id,reason)}
+  closeModal('modalReject');$('f_reject_reason').value='';
+}
+function approveBbm(id){
+  $('approveType').value='bbm';$('approveId').value=id;
+  $('approveModalTitle').textContent='Setujui Pengisian BBM #'+id;
+  openModal('modalApprove');
+}
+async function approveBbmDirect(id,notes){
+  showLoading();
+  try{await api('POST','/bbm/'+id+'/approve',{approved_by:user.nama||user.username,notes:notes,_user:user.username});notif('BBM disetujui','success');loadApprovalBbm();renderBBM()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function rejectBbm(id){
+  $('rejectType').value='bbm';$('rejectId').value=id;
+  $('rejectModalTitle').textContent='Tolak Pengisian BBM #'+id;
+  openModal('modalReject');
+}
+async function rejectBbmDirect(id,reason){
+  showLoading();
+  try{await api('POST','/bbm/'+id+'/reject',{reason:reason,rejected_by:user.nama||user.username,_user:user.username});notif('BBM ditolak','success');loadApprovalBbm();renderBBM()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function approveMutasi(id){
+  $('approveType').value='mutasi';$('approveId').value=id;
+  $('approveModalTitle').textContent='Setujui Mutasi Armada #'+id;
+  openModal('modalApprove');
+}
+async function approveMutasiDirect(id,notes){
+  showLoading();
+  try{await api('POST','/mutasi/'+id+'/approve',{approved_by:user.nama||user.username,notes:notes,_user:user.username});notif('Mutasi disetujui, armada dipindahkan','success');loadApprovalMutasi();renderMutasi()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function rejectMutasi(id){
+  $('rejectType').value='mutasi';$('rejectId').value=id;
+  $('rejectModalTitle').textContent='Tolak Mutasi Armada #'+id;
+  openModal('modalReject');
+}
+async function rejectMutasiDirect(id,reason){
+  showLoading();
+  try{await api('POST','/mutasi/'+id+'/reject',{reason:reason,rejected_by:user.nama||user.username,_user:user.username});notif('Mutasi ditolak','success');loadApprovalMutasi();renderMutasi()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+}
+function importDatabase(event){
+  var file=event.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=async function(e){
+    showLoading();
+    try{
+      var data=JSON.parse(e.target.result);
+      if(!data.armada||!data.bbm)throw new Error('Format file tidak valid');
+      if(!confirm('Import akan menimpa semua data yang ada. Lanjutkan?')){hideLoading();return}
+      await Promise.all([dbClearAll()]);
+      for(var k in data.sequences)dbSeqs[k]=data.sequences[k];
+      var allItems=[];
+      (data.armada||[]).forEach(function(item){item._table='armada';allItems.push(item)});
+      (data.bbm||[]).forEach(function(item){item._table='bbm';allItems.push(item)});
+      (data.administratif||[]).forEach(function(item){item._table='administratif';allItems.push(item)});
+      (data.mutasi||[]).forEach(function(item){item._table='mutasi';allItems.push(item)});
+      (data.audit||[]).forEach(function(item){item._table='audit_log';allItems.push(item)});
+      for(var i=0;i<allItems.length;i++){var t=allItems[i]._table;delete allItems[i]._table;await dbPut(t,allItems[i])}
+      await loadAllFromDB();
+      notif('Import berhasil!','success');
+      if(currentPage==='dashboard')loadDashboard();
+    }catch(err){notif('Import gagal: '+err.message,'error')}
+    finally{hideLoading();event.target.value=''}
+  };
+  reader.readAsText(file);
+}
+function toggleDbMode(){
+  if(!confirm('Saat ini: '+(USE_SERVER?'Server':'Local IndexedDB')+'. Pindah mode?'))return;
+  USE_SERVER=!USE_SERVER;
+  $('storageModeLabel').textContent=USE_SERVER?'Server (API)':'IndexedDB (Lokal)';
+  notif('Mode penyimpanan diubah. Mulai ulang aplikasi.','info');
+}
+function exportArmada(){exportExcel('armada')}
+function exportBBM(){exportExcel('bbm')}
+function exportAdministratif(){exportExcel('administratif')}
+function exportMutasi(){exportExcel('armada')}
+function exportBBMtoPDF(){exportPDF('bbm')}
+function exportTablePDF(tableId,title){exportPDF(tableId.includes('bbm')?'bbm':tableId.includes('adm')?'administratif':'armada')}
+function exportDatabase(){doBackup()}
+// initialization
+(async function(){
+  try{
+    document.getElementById('loaderStatus').textContent='Membuka database...';
+    await openDB();
+    document.getElementById('loaderStatus').textContent='Menyiapkan data...';
+    await seedUsers();
+    var saved=localStorage.getItem('fleetGuardUser');
+    if(saved){
+      try{
+        user=JSON.parse(saved);
+        if(user&&user.username){
+          document.getElementById('loader').classList.add('hidden');
+          $('loginScreen').classList.remove('active');
+          $('app').classList.add('active');
+          initApp();
+          return;
+        }
+      }catch(e){localStorage.removeItem('fleetGuardUser')}
+    }
+    document.getElementById('loader').classList.add('hidden');
+  }catch(e){
+    console.error('Init error:',e);
+    document.getElementById('loaderStatus').textContent='Gagal: '+e.message;
+    setTimeout(function(){
+      document.getElementById('loader').classList.add('hidden');
+    },1000);
+  }
+})();
+</script>
+</body>
+</html>
