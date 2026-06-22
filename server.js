@@ -225,9 +225,10 @@ app.put('/api/bbm/:id', (req, res) => {
     const db = loadDB();
     const idx = db.bbm.findIndex(b => b.id == req.params.id);
     if (idx === -1) return res.status(404).json({ error: 'Data tidak ditemukan' });
-    if (db.bbm[idx].status === 'approved') return res.status(403).json({ error: 'Data sudah di-approve, tidak bisa diubah' });
-    const { armada_id, tanggal, jenis_bbm, odo, liter, harga_per_liter, total_harga, tujuan, keterangan, depo } = req.body;
-    db.bbm[idx] = { ...db.bbm[idx], armada_id: parseInt(armada_id), tanggal, jenis_bbm, odo, liter, harga_per_liter, total_harga, tujuan, keterangan, depo, updated_at: new Date().toISOString() };
+    const { armada_id, tanggal, jenis_bbm, odo, liter, harga_per_liter, total_harga, tujuan, keterangan, depo, status } = req.body;
+    const updated = { ...db.bbm[idx], armada_id: parseInt(armada_id), tanggal, jenis_bbm, odo, liter, harga_per_liter, total_harga, tujuan, keterangan, depo, updated_at: new Date().toISOString() };
+    if (status === 'pending') { updated.status = 'pending'; updated.approved_by = ''; updated.approved_at = null; }
+    db.bbm[idx] = updated;
     audit(db, req.body._user || 'system', 'update', 'bbm', parseInt(req.params.id), '');
     saveDB(db);
     res.json({ message: 'BBM diperbarui' });
@@ -239,7 +240,6 @@ app.delete('/api/bbm/:id', (req, res) => {
     const db = loadDB();
     const idx = db.bbm.findIndex(b => b.id == req.params.id);
     if (idx === -1) return res.status(404).json({ error: 'Data tidak ditemukan' });
-    if (db.bbm[idx].status === 'approved') return res.status(403).json({ error: 'Data sudah di-approve, tidak bisa dihapus' });
     db.bbm.splice(idx, 1);
     audit(db, req.query._user || 'system', 'delete', 'bbm', parseInt(req.params.id), '');
     saveDB(db);

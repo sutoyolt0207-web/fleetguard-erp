@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
 <title>FleetGuard ERP - Fleet Management System</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -1219,7 +1222,7 @@ function renderBBM(){
     var konsumsi=getKonsumsiForBBM(b);
     var konsumsiHtml=konsumsi?'<span class="'+(konsumsi.km_per_liter>=8?'konsumsi-baik':konsumsi.km_per_liter>=5?'konsumsi-sedang':'konsumsi-buruk')+'">'+konsumsi.km_per_liter.toFixed(2)+' km/l</span>':'<span class="text-muted">-</span>';
     var statusClass=b.status==='approved'?'badge-success':b.status==='rejected'?'badge-danger':'badge-warning';
-    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(b.tanggal||b.created_at)+'</td><td>'+(b.armada_no_lambung||b.armada_id||'-')+'</td><td>'+(b.jenis_bbm||'-')+'</td><td>'+fmt(b.odo||0)+'</td><td>'+fmt(b.liter||0)+'</td><td>'+rupiah(b.harga_per_liter||0)+'</td><td>'+rupiah(b.total_harga||0)+'</td><td>'+konsumsiHtml+'</td><td>'+(b.tujuan||'-')+'</td><td><span class="badge '+statusClass+'">'+(b.status||'pending')+'</span></td><td><div class="btn-group">'+(b.status!=='approved'?'<button class="btn btn-sm btn-info" onclick="editBBM('+b.id+')" title="Edit"><i class="fas fa-edit"></i></button>':'')+(b.status!=='approved'?'<button class="btn btn-sm btn-danger" onclick="hapusBBM('+b.id+')" title="Hapus"><i class="fas fa-trash"></i></button>':'')+'<button class="btn btn-sm btn-secondary" onclick="detailKonsumsi('+b.armada_id+')" title="Detail Konsumsi"><i class="fas fa-chart-line"></i></button></div></td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td>'+dateStr(b.tanggal||b.created_at)+'</td><td>'+(b.armada_no_lambung||b.armada_id||'-')+'</td><td>'+(b.jenis_bbm||'-')+'</td><td>'+fmt(b.odo||0)+'</td><td>'+fmt(b.liter||0)+'</td><td>'+rupiah(b.harga_per_liter||0)+'</td><td>'+rupiah(b.total_harga||0)+'</td><td>'+konsumsiHtml+'</td><td>'+(b.tujuan||'-')+'</td><td><span class="badge '+statusClass+'">'+(b.status||'pending')+'</span></td><td><div class="btn-group"><button class="btn btn-sm btn-info" onclick="editBBM('+b.id+')" title="Edit"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="hapusBBM('+b.id+')" title="Hapus"><i class="fas fa-trash"></i></button><button class="btn btn-sm btn-secondary" onclick="detailKonsumsi('+b.armada_id+')" title="Detail Konsumsi"><i class="fas fa-chart-line"></i></button></div></td></tr>';
   }).join('');
 }
 function hitungTotalBBM(){
@@ -1247,15 +1250,17 @@ $('bbmAddBtn').onclick=function(){
 async function saveBBM(){
   var id=$('bbmEditId').value,liter=parseFloat($('f_bbm_liter').value)||0,harga=parseFloat($('f_bbm_harga').value)||0;
   var body={armada_id:$('f_bbm_armada_id').value,tanggal:$('f_bbm_tanggal').value||today(),jenis_bbm:$('f_bbm_jenis').value,odo:parseInt($('f_bbm_odo').value)||0,liter:liter,harga_per_liter:harga,total_harga:liter*harga,tujuan:$('f_bbm_tujuan').value.trim(),keterangan:$('f_bbm_keterangan').value.trim(),depo:$('f_bbm_depo').value,created_by:user.username,_user:user.username};
+  if(id){var old=null;for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){old=bbmList[i];break}}if(old&&old.status==='approved')body.status='pending'}
   if(!body.armada_id)return notif('Pilih armada','warning');
   if(!body.liter||!body.harga_per_liter)return notif('Isi liter dan harga','warning');
   if(!await requireOTP())return;
   showLoading();
-  try{if(id){await api('PUT','/bbm/'+id,body);notif('BBM diperbarui','success')}else{await api('POST','/bbm',body);notif('BBM dicatat','success')}closeModal('modalBBM');renderBBM();loadApprovalBbm()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
+  try{if(id){await api('PUT','/bbm/'+id,body);notif('BBM diperbarui, perlu approval ulang','success')}else{await api('POST','/bbm',body);notif('BBM dicatat','success')}closeModal('modalBBM');renderBBM();loadApprovalBbm()}catch(e){notif('Gagal: '+e.message,'error')}finally{hideLoading()}
 }
 function editBBM(id){
   var b=null;for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){b=bbmList[i];break}}
   if(!b)return;
+  if(b.status==='approved')notif('Data sudah di-approve. Simpan akan mengubah status kembali ke pending untuk di-approve ulang.','warning');
   $('bbmModalTitle').textContent='Edit BBM';$('bbmEditId').value=id;
   populateArmadaDropdown('f_bbm_armada_id');$('f_bbm_armada_id').value=b.armada_id||'';
   $('f_bbm_tanggal').value=b.tanggal?b.tanggal.slice(0,10):today();
@@ -1267,7 +1272,6 @@ function editBBM(id){
 }
 async function hapusBBM(id){
   var b=null;for(var i=0;i<bbmList.length;i++){if(bbmList[i].id==id){b=bbmList[i];break}}
-  if(b&&b.status==='approved')return notif('Data sudah di-approve, tidak bisa dihapus','warning');
   if(!confirm('Hapus data BBM ini?'))return;
   if(!await requireOTP())return;
   showLoading();
@@ -1654,6 +1658,7 @@ function exportDatabase(){doBackup()}
 // initialization
 (async function(){
   try{
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
     document.getElementById('loaderStatus').textContent='Membuka database...';
     await openDB();
     document.getElementById('loaderStatus').textContent='Menyiapkan data...';
